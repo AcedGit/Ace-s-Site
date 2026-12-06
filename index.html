@@ -4,28 +4,246 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ace's site</title>
+    <meta name="description" content="Ace's socials, projects, usernames and game friend codes.">
+    <link rel="icon" href="imgs/icon.jpg" id="favicon">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="header">
-        <h1>Welcome to my site!</h1>
-    </div>
-    <div class="header-text">
-        <p>Here, you'll find my socials, friend codes for games, etc.</p>
-    </div>
-    <div class="social-buttons">
-            <a href="https://youtube.com/@AcedUpYT" class="yt">YouTube</a>
-            <a href="https://discord.gg/FR2CKkUVGY" class="disc">Discord</a>
-            <a href="https://tiktok.com/@realaced" class="tt">TikTok</a>
-    </div>
-    <div class="game-codes">
-        <img src="imgs/bs.png" alt="brawlstars" class="bsicon">
-        <a href='https://link.brawlstars.com/invite/friend/en?tag=GRYRGJCLV&token=bsckanx8' class="bscode">Brawl Stars code</a>
+    <a class="skip-link" href="#main">Skip to content</a>
 
+    <!-- Background extras (filled in by script.js) -->
+    <div class="cursor-glow" aria-hidden="true"></div>
+    <div class="side side-left" aria-hidden="true"></div>
+    <div class="side side-right" aria-hidden="true"></div>
+
+    <!-- Theme picker (top-left corner) -->
+    <div class="theme-picker">
+        <button class="theme-toggle" aria-expanded="false" aria-controls="theme-panel" aria-label="Change theme">🎨</button>
+        <div class="theme-panel glass" id="theme-panel" hidden>
+            <p class="panel-title">Holiday theme</p>
+            <div class="chip-group" data-group="holiday">
+                <button class="chip" data-value="auto">📅 Auto</button>
+                <button class="chip" data-value="off">Off</button>
+                <button class="chip" data-value="halloween">🎃 Halloween</button>
+                <button class="chip" data-value="thanksgiving">🦃 Thanksgiving</button>
+                <button class="chip" data-value="christmas">🎄 Christmas</button>
+                <button class="chip" data-value="stpatricks">🍀 St. Patrick's</button>
+            </div>
+            <p class="panel-title">Colours <span class="panel-note">(when no holiday is on)</span></p>
+            <div class="chip-group" data-group="palette">
+                <button class="chip" data-value="pastel"><span class="swatch sw-pastel"></span>Pastel</button>
+                <button class="chip" data-value="lavender"><span class="swatch sw-lavender"></span>Lavender</button>
+                <button class="chip" data-value="candy"><span class="swatch sw-candy"></span>Cotton candy</button>
+                <button class="chip" data-value="midnight"><span class="swatch sw-midnight"></span>Midnight</button>
+            </div>
+        </div>
     </div>
-    <div class="wip">
-        <h1>STILL A WIP</h1>
+
+    <main class="card glass" id="main">
+        <!-- Holiday extras: filled in by script.js when a theme is active -->
+        <div class="lights" aria-hidden="true"></div>
+        <p class="theme-banner"></p>
+
+        <!-- Greeting, clock and what I'm up to -->
+        <div class="top-bar">
+            <span class="greeting">Hi there!</span>
+            <span class="clock" aria-label="Your local time"></span>
+        </div>
+
+        <header class="header">
+            <img src="imgs/icon.jpg" alt="Ace's profile picture" class="avatar">
+            <h1>Welcome to my site!</h1>
+            <p class="header-text">Here, you'll find my socials, friend codes for games, etc. (make sure you're on PC for the full experience)</p>
+
+            <!-- STATUS: change the text, and data-state to "online", "busy" or "away" -->
+            <p class="status" data-state="busy">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Currently: building this website</span>
+            </p>
+        </header>
+
+        <!-- ABOUT ME: edit the text below to whatever you like -->
+        <section class="panel" aria-labelledby="about-title">
+            <h2 id="about-title">About me</h2>
+            <p class="about-text">
+                Hey, I'm Ace! I play a lot of Roblox and Brawl Stars, post videos on YouTube and TikTok,
+                and I'm teaching myself to code by building this site.
+            </p>
+
+            <h3>Things I'm into</h3>
+            <ul class="interests">
+                <li>🎮 Gaming</li>
+                <li>🎧 Music production</li>
+                <li>💻 Programming</li>
+                <li>🎬 Making videos</li>
+            </ul>
+
+            <h3>Working on right now</h3>
+            <p class="now">🛠️ Finishing this website and getting it on its own domain.</p>
+        </section>
+
+        <!-- PROJECTS: copy a <div class="project"> block to add another.
+             data-status can be "progress", "done" or "planned" -->
+        <section aria-labelledby="projects-title">
+            <h2 id="projects-title">Projects</h2>
+            <div class="projects">
+                <div class="project" data-status="progress">
+                    <span class="project-emoji" aria-hidden="true">🌐</span>
+                    <h3>This website</h3>
+                    <p>My own site with holiday themes, a music player and a few secrets hidden around it.</p>
+                    <span class="tag">In progress</span>
+                </div>
+
+                <div class="project" data-status="progress">
+                    <span class="project-emoji" aria-hidden="true">🎬</span>
+                    <h3>YouTube &amp; TikTok</h3>
+                    <p>Gaming videos and clips, mostly Roblox.</p>
+                    <span class="tag">Ongoing</span>
+                    <a href="https://youtube.com/@RealAcedRoblox" class="project-link" target="_blank" rel="noopener">Watch →</a>
+                </div>
+
+                <div class="project" data-status="planned">
+                    <span class="project-emoji" aria-hidden="true">🎧</span>
+                    <h3>Music</h3>
+                    <p>Making my own beats. Coming soon!</p>
+                    <span class="tag">Planned</span>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="socials-title">
+            <h2 id="socials-title">Socials</h2>
+            <div class="social-buttons">
+                <a href="https://youtube.com/@RealAcedRoblox" class="btn yt" target="_blank" rel="noopener" aria-label="YouTube (opens in a new tab)">YouTube</a>
+                <a href="https://tiktok.com/@realaced" class="btn tt" target="_blank" rel="noopener" aria-label="TikTok (opens in a new tab)">TikTok</a>
+                <a href="https://discord.gg/FR2CKkUVGY" class="btn disc" target="_blank" rel="noopener" aria-label="Discord server (opens in a new tab)">Discord Server</a>
+                <a href="https://open.spotify.com/user/31t4i7wvayi3qpmvex27rvtqhsmm" class="btn sptfy" target="_blank" rel="noopener" aria-label="Spotify (opens in a new tab)">Spotify</a>
+            </div>
+        </section>
+
+        <section aria-labelledby="games-title">
+            <h2 id="games-title">Games &amp; usernames</h2>
+            <div class="game-codes">
+
+                <!-- Brawl Stars -->
+                <div class="game">
+                    <img src="imgs/bs.png" alt="" class="game-icon">
+                    <div class="game-info">
+                        <span class="game-name">Brawl Stars</span>
+                        <span class="game-code">#GRYRGJCLV</span>
+                        <div class="game-actions">
+                            <a href="https://link.brawlstars.com/invite/friend/en?tag=GRYRGJCLV&token=bsckanx8" class="btn bs" target="_blank" rel="noopener" aria-label="Add me on Brawl Stars (opens in a new tab)">Add me</a>
+                            <button class="btn copy" data-code="GRYRGJCLV" aria-label="Copy Brawl Stars tag">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Roblox -->
+                <div class="game">
+                    <img src="imgs/rblx.png" alt="" class="game-icon">
+                    <div class="game-info">
+                        <span class="game-name">Roblox</span>
+                        <span class="game-code">RealAced1337</span>
+                        <div class="game-actions">
+                            <a href="https://www.roblox.com/users/156005561/profile" class="btn rblx" target="_blank" rel="noopener" aria-label="Roblox profile (opens in a new tab)">Profile</a>
+                            <button class="btn copy" data-code="RealAced1337" aria-label="Copy Roblox username">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Epic Games -->
+                <div class="game">
+                    <img src="imgs/epic.png" alt="" class="game-icon">
+                    <div class="game-info">
+                        <span class="game-name">Epic Games</span>
+                        <span class="game-code">LegendaryAced</span>
+                        <div class="game-actions">
+                            <button class="btn copy" data-code="LegendaryAced" aria-label="Copy Epic Games username">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Steam -->
+                <div class="game">
+                    <img src="imgs/steam.jpg" alt="" class="game-icon">
+                    <div class="game-info">
+                        <span class="game-name">Steam</span>
+                        <span class="game-code">AcedUpSteemer</span>
+                        <div class="game-actions">
+                            <a href="https://steamcommunity.com/id/AcedUpSteem" class="btn steam-btn" target="_blank" rel="noopener" aria-label="Steam profile (opens in a new tab)">Profile</a>
+                            <button class="btn copy" data-code="AcedUpSteemer" aria-label="Copy Steam username">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discord -->
+                <div class="game">
+                    <img src="imgs/discord.jpg" alt="" class="game-icon">
+                    <div class="game-info">
+                        <span class="game-name">Discord</span>
+                        <span class="game-code">realaced</span>
+                        <div class="game-actions">
+                            <button class="btn copy" data-code="realaced" aria-label="Copy Discord username">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="dancer">
+            <img src="imgs/Gir_dance.gif" alt="GIR dancing" class="dance-gif">
+        </div>
+
+        <footer>
+            <span class="wip">STILL A WIP</span>
+            <p class="secret-hint">🔍 There are secrets hidden on this page… <span class="secret-count"></span></p>
+        </footer>
+    </main>
+
+    <!-- Music player (songs are listed in script.js) -->
+    <div class="music-player" role="region" aria-label="Music player">
+        <button class="mp-bubble" aria-label="Open music player">
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="mp-note" aria-hidden="true">♪</span>
+        </button>
+
+        <div class="mp-panel glass">
+            <div class="mp-top">
+                <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <div class="mp-info">
+                    <span class="mp-title">Music</span>
+                    <span class="mp-artist"></span>
+                </div>
+                <button class="mp-btn mp-small mp-list-btn" aria-label="Show playlist" aria-expanded="false">☰</button>
+                <button class="mp-btn mp-small mp-min" aria-label="Minimise music player">–</button>
+            </div>
+
+            <ol class="mp-playlist" hidden></ol>
+
+            <div class="mp-progress">
+                <span class="mp-time mp-current">0:00</span>
+                <input type="range" class="mp-seek slider" min="0" max="100" value="0" step="0.1" aria-label="Song position">
+                <span class="mp-time mp-duration">0:00</span>
+            </div>
+
+            <div class="mp-controls">
+                <button class="mp-btn mp-prev" aria-label="Previous song">⏮</button>
+                <button class="mp-btn mp-play" aria-label="Play music">▶</button>
+                <button class="mp-btn mp-next" aria-label="Next song">⏭</button>
+                <span class="mp-spacer"></span>
+                <button class="mp-btn mp-small mp-mute" aria-label="Mute">🔊</button>
+                <input type="range" class="mp-volume slider" min="0" max="100" value="40" aria-label="Volume">
+            </div>
+
+            <p class="mp-message" role="status" aria-live="polite"></p>
+        </div>
     </div>
+    <audio class="mp-audio" preload="none"></audio>
+
+    <!-- Pop-up messages (easter eggs, copy, etc.) -->
+    <div class="toast" role="status" aria-live="polite"></div>
+
     <script src="script.js"></script>
 </body>
 </html>

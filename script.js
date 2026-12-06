@@ -1,0 +1,844 @@
+/* =====================================================
+   STUFF YOU MIGHT WANT TO EDIT
+   ===================================================== */
+
+// Songs for the normal site (also used by themes that don't have songs yet).
+// "title" and "artist" are what the music player shows.
+const normalMusic = [
+    { file: "music/normal/lofi1.mp3", title: "My Own Story", artist: "lofi geek" },
+    { file: "music/normal/lofi2.mp3", title: "Soulful", artist: "L'indecis" },
+    { file: "music/normal/lofi3.mp3", title: "Violet Clouds", artist: "Inside Tracks" }
+];
+
+// Holiday themes: banner text, floating pieces, side decorations and songs.
+// Moves: "fall" (straight down), "sway" (down, side to side), "rise" (up from the bottom)
+const themes = {
+    halloween: {
+        banner: "🎃 Happy Halloween! 🎃",
+        pieces: ["🦇", "👻", "🎃", "🕸️"],
+        count: 18,
+        move: "rise",
+        sides: ["🎃", "👻", "🕯️", "🦇", "🕸️", "🎃", "🍬", "💀"],
+        music: [
+            { file: "music/halloween/lofi1.mp3", title: "This Is Halloween (Lofi Remix)", artist: "MO" },
+            { file: "music/halloween/lofi2.mp3", title: "Spooky Nights", artist: "Lofi Astronaut" },
+            { file: "music/halloween/lofi3.mp3", title: "Happy Halloween (Lofi Horror Mashup)", artist: "MO" }
+        ]
+    },
+    thanksgiving: {
+        banner: "🦃 Happy Thanksgiving! 🦃",
+        pieces: ["🍂", "🍁", "🍂", "🌰"],
+        count: 22,
+        move: "sway",
+        sides: ["🦃", "🥧", "🌽", "🍁", "🍗", "🍂", "🥔", "🍎"],
+        music: normalMusic   // add files to music/thanksgiving and list them here
+    },
+    christmas: {
+        banner: "🎄 Merry Christmas! 🎄",
+        pieces: ["❄", "❅", "❆", "•"],
+        count: 40,
+        move: "fall",
+        sides: ["🎄", "🎁", "⛄", "🔔", "🍪", "🎅", "🦌", "⭐"],
+        music: [
+            { file: "music/christmas/lofi1.mp3", title: "Merry Christmas", artist: "lofi geek" },
+            { file: "music/christmas/lofi2.mp3", title: "Christmas Lo-fi 2", artist: "Unknown artist" },
+            { file: "music/christmas/lofi3.mp3", title: "Christmas Lo-fi 3", artist: "Unknown artist" }
+        ]
+    },
+    stpatricks: {
+        banner: "☘️ Happy St. Patrick's Day! ☘️",
+        pieces: ["☘️", "🍀", "🪙", "☘️"],
+        count: 22,
+        move: "sway",
+        sides: ["🍀", "🌈", "🎩", "🪙", "☘️", "🌈", "🍀", "💚"],
+        music: normalMusic   // add files to music/stpatricks and list them here
+    }
+};
+
+// Side decorations for the normal (non-holiday) site
+const normalSides = ["💖", "🎮", "✨", "⭐", "💜", "🕹️", "🌸", "🏆"];
+
+
+/* =====================================================
+   HELPERS
+   ===================================================== */
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
+const body = document.body;
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+// Go easier on phones and slower computers
+const lowPower =
+    (navigator.hardwareConcurrency || 8) <= 4 ||
+    (navigator.deviceMemory || 8) <= 4 ||
+    (navigator.connection && navigator.connection.saveData) ||
+    window.innerWidth < 600;
+
+const random = (min, max) => min + Math.random() * (max - min);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+// Saving settings can be blocked in some browsers, so never let it crash the page
+const store = {
+    get(key, fallback) {
+        try {
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : value;
+        } catch (e) {
+            return fallback;
+        }
+    },
+    set(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (e) { /* ignore */ }
+    }
+};
+
+// Pop-up message at the top of the screen
+const toastEl = $(".toast");
+let toastTimer;
+function toast(message, time = 2800) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), time);
+}
+
+
+/* =====================================================
+   COPY BUTTONS (with a fallback for strict browsers)
+   ===================================================== */
+function fallbackCopy(text) {
+    const box = document.createElement("textarea");
+    box.value = text;
+    box.setAttribute("readonly", "");
+    box.style.position = "fixed";
+    box.style.opacity = "0";
+    document.body.appendChild(box);
+    box.select();
+    let worked = false;
+    try {
+        worked = document.execCommand("copy");
+    } catch (e) { /* ignore */ }
+    box.remove();
+    return worked;
+}
+
+async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (e) { /* try the fallback */ }
+    }
+    return fallbackCopy(text);
+}
+
+$$(".copy").forEach((button) => {
+    const originalText = button.textContent;
+
+    button.addEventListener("click", async () => {
+        const code = button.dataset.code;
+
+        if (await copyText(code)) {
+            button.textContent = "Copied!";
+            button.classList.add("copied");
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove("copied");
+            }, 1500);
+        } else {
+            // Last resort: highlight the text so the visitor can copy it themselves
+            const codeText = button.closest(".game").querySelector(".game-code");
+            const range = document.createRange();
+            range.selectNodeContents(codeText);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            toast("Press Ctrl+C to copy " + code);
+        }
+    });
+});
+
+// Ripple when clicking any button
+$$(".btn").forEach((button) => {
+    button.addEventListener("pointerdown", (event) => {
+        if (reducedMotion) return;
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement("span");
+        ripple.className = "ripple";
+        ripple.style.width = ripple.style.height = size + "px";
+        ripple.style.left = event.clientX - rect.left - size / 2 + "px";
+        ripple.style.top = event.clientY - rect.top - size / 2 + "px";
+        button.appendChild(ripple);
+        ripple.addEventListener("animationend", () => ripple.remove());
+    });
+});
+
+
+/* =====================================================
+   GREETING + LIVE CLOCK
+   ===================================================== */
+const visits = Number(store.get("ace-visits", "0")) + 1;
+store.set("ace-visits", visits);
+
+function updateGreeting() {
+    const hour = new Date().getHours();
+    let text;
+    if (hour >= 5 && hour < 12) text = "Good morning ☀️";
+    else if (hour >= 12 && hour < 17) text = "Good afternoon 🌤️";
+    else if (hour >= 17 && hour < 21) text = "Good evening 🌆";
+    else text = "Up late? 🌙";
+
+    $(".greeting").textContent = visits > 1 ? "Welcome back! " + text : text + " Thanks for stopping by!";
+}
+
+function updateClock() {
+    $(".clock").textContent = new Date().toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+}
+
+updateGreeting();
+updateClock();
+setInterval(updateClock, 1000);
+setInterval(updateGreeting, 60000);
+
+
+/* =====================================================
+   SECRETS / EASTER EGGS
+   ===================================================== */
+const secretList = ["konami", "avatar", "ace", "gir", "wip", "pops"];
+let foundSecrets = [];
+try {
+    foundSecrets = JSON.parse(store.get("ace-secrets", "[]"));
+} catch (e) {
+    foundSecrets = [];
+}
+
+function updateSecretCount() {
+    $(".secret-count").textContent = "(" + foundSecrets.length + "/" + secretList.length + " found)";
+}
+
+function foundSecret(id, message) {
+    if (!foundSecrets.includes(id)) {
+        foundSecrets.push(id);
+        store.set("ace-secrets", JSON.stringify(foundSecrets));
+        updateSecretCount();
+        const all = foundSecrets.length === secretList.length;
+        toast(message + (all ? "  🏆 You found every secret!" : "  (secret " + foundSecrets.length + "/" + secretList.length + ")"), 3500);
+    } else {
+        toast(message);
+    }
+}
+
+updateSecretCount();
+
+// Things that rain down from the top of the screen
+function rainDown(items, amount, isText) {
+    if (reducedMotion) return;
+    const colours = ["#ff4fa7", "#a64dff", "#4fb2ff", "#ffd23b", "#3bff6a"];
+    for (let i = 0; i < amount; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        if (isText) {
+            piece.textContent = pick(items);
+            piece.style.background = "none";
+            piece.style.fontSize = random(16, 30) + "px";
+        } else {
+            piece.style.background = pick(colours);
+        }
+        piece.style.left = random(0, 100) + "vw";
+        piece.style.setProperty("--cx", random(-100, 100) + "px");
+        piece.style.setProperty("--cr", random(-720, 720) + "deg");
+        piece.style.animationDuration = random(2, 4) + "s";
+        piece.style.animationDelay = random(0, 0.8) + "s";
+        body.appendChild(piece);
+        piece.addEventListener("animationend", () => piece.remove());
+    }
+}
+
+// 1. The Konami code: ↑ ↑ ↓ ↓ ← → ← → B A
+const konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+let konamiStep = 0;
+
+// 3. Typing "ace" anywhere on the page
+let typed = "";
+
+document.addEventListener("keydown", (event) => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+
+    konamiStep = key === konami[konamiStep] ? konamiStep + 1 : (key === konami[0] ? 1 : 0);
+    if (konamiStep === konami.length) {
+        konamiStep = 0;
+        body.classList.add("party");
+        rainDown([], lowPower ? 60 : 120, false);
+        setTimeout(() => body.classList.remove("party"), 6000);
+        foundSecret("konami", "🎉 You found the secret code!");
+    }
+
+    if (event.target.matches("input, textarea")) return;
+    if (key.length === 1) {
+        typed = (typed + key).slice(-3);
+        if (typed === "ace") {
+            rainDown(["♠️", "🃏", "♠️", "♥️"], lowPower ? 20 : 35, true);
+            foundSecret("ace", "♠️ Ace of spades!");
+        }
+    }
+});
+
+// 2. Click my picture 5 times quickly
+const avatar = $(".avatar");
+let avatarClicks = 0;
+let avatarTimer;
+avatar.addEventListener("click", () => {
+    avatarClicks++;
+    clearTimeout(avatarTimer);
+    avatarTimer = setTimeout(() => (avatarClicks = 0), 1500);
+    if (avatarClicks >= 5) {
+        avatarClicks = 0;
+        avatar.classList.add("spin");
+        foundSecret("avatar", "😵 Okay okay, I'm dizzy!");
+    }
+});
+avatar.addEventListener("animationend", () => avatar.classList.remove("spin"));
+
+// 4. Click GIR 3 times
+const gir = $(".dance-gif");
+let girClicks = 0;
+gir.addEventListener("click", () => {
+    gir.classList.remove("jump");
+    void gir.offsetWidth;          // restarts the animation
+    gir.classList.add("jump");
+    girClicks++;
+    if (girClicks === 3) foundSecret("gir", "🤖 GIR is having the best day ever!");
+});
+
+// 5. Click "STILL A WIP" 3 times
+let wipClicks = 0;
+$(".wip").addEventListener("click", () => {
+    wipClicks++;
+    if (wipClicks === 3) {
+        wipClicks = 0;
+        foundSecret("wip", "🚧 It's getting finished, I promise!");
+    }
+});
+
+// 6. Pop 10 side decorations (see below)
+let pops = 0;
+
+
+/* =====================================================
+   SIDE DECORATIONS (drift around, pop when clicked)
+   ===================================================== */
+function placeDeco(deco, slot, perSide) {
+    const band = 100 / perSide;
+    deco.style.top = slot * band + random(4, band - 12) + "%";
+    deco.style.left = random(15, 65) + "%";
+}
+
+function buildSides(list) {
+    const left = $(".side-left");
+    const right = $(".side-right");
+    left.innerHTML = "";
+    right.innerHTML = "";
+    const perSide = Math.ceil(list.length / 2);
+
+    list.forEach((emoji, i) => {
+        const deco = document.createElement("button");
+        const slot = i % perSide;
+        deco.type = "button";
+        deco.className = "deco";
+        deco.tabIndex = -1;              // purely for fun, keep it out of keyboard order
+        deco.textContent = emoji;
+        deco.style.setProperty("--size", random(2.2, 3.6) + "rem");
+        deco.style.setProperty("--dur", random(10, 18) + "s");
+        deco.style.setProperty("--delay", -random(0, 18) + "s");
+        deco.style.setProperty("--dx", random(20, 50) * (Math.random() < 0.5 ? -1 : 1) + "px");
+        deco.style.setProperty("--dy", random(30, 70) * (Math.random() < 0.5 ? -1 : 1) + "px");
+        deco.style.setProperty("--rot", random(6, 16) + "deg");
+        deco.style.setProperty("--depth", random(10, 45) + "px");
+        placeDeco(deco, slot, perSide);
+
+        deco.addEventListener("click", () => popDeco(deco, slot, perSide));
+        (i < perSide ? left : right).appendChild(deco);
+    });
+}
+
+function popDeco(deco, slot, perSide) {
+    if (deco.classList.contains("popped")) return;
+    const rect = deco.getBoundingClientRect();
+
+    if (!reducedMotion) {
+        for (let i = 0; i < 8; i++) {
+            const bit = document.createElement("span");
+            const angle = (Math.PI * 2 * i) / 8;
+            bit.className = "burst";
+            bit.textContent = deco.textContent;
+            bit.style.left = rect.left + rect.width / 2 - 8 + "px";
+            bit.style.top = rect.top + rect.height / 2 - 8 + "px";
+            bit.style.setProperty("--bx", Math.cos(angle) * 70 + "px");
+            bit.style.setProperty("--by", Math.sin(angle) * 70 + "px");
+            body.appendChild(bit);
+            bit.addEventListener("animationend", () => bit.remove());
+        }
+    }
+
+    deco.classList.add("popped");
+    setTimeout(() => {
+        placeDeco(deco, slot, perSide);
+        deco.classList.remove("popped");
+    }, 900);
+
+    pops++;
+    if (pops === 10) foundSecret("pops", "💥 Decoration destroyer!");
+}
+
+
+/* =====================================================
+   MOUSE GLOW, CURSOR TRAIL, PARALLAX, CARD FLOAT
+   ===================================================== */
+const glow = $(".cursor-glow");
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let glowX = mouseX;
+let glowY = mouseY;
+let parallaxX = 0;
+let parallaxY = 0;
+let lastTrail = 0;
+
+if (hasMouse && !reducedMotion) {
+    window.addEventListener("pointermove", (event) => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+        body.classList.add("has-mouse");
+
+        // Sparkle trail (skipped on slower computers)
+        const now = performance.now();
+        if (!lowPower && now - lastTrail > 35) {
+            lastTrail = now;
+            const dot = document.createElement("span");
+            dot.className = "trail";
+            dot.style.left = mouseX + "px";
+            dot.style.top = mouseY + "px";
+            body.appendChild(dot);
+            dot.addEventListener("animationend", () => dot.remove());
+        }
+    }, { passive: true });
+
+    document.documentElement.addEventListener("mouseleave", () => body.classList.remove("has-mouse"));
+
+    // Smoothly move the glow and the background layers towards the mouse
+    function animate() {
+        glowX += (mouseX - glowX) * 0.12;
+        glowY += (mouseY - glowY) * 0.12;
+        glow.style.transform = "translate(" + glowX + "px, " + glowY + "px)";
+
+        const targetX = (mouseX / window.innerWidth - 0.5) * 2;
+        const targetY = (mouseY / window.innerHeight - 0.5) * 2;
+        parallaxX += (targetX - parallaxX) * 0.06;
+        parallaxY += (targetY - parallaxY) * 0.06;
+        body.style.setProperty("--px", parallaxX.toFixed(3));
+        body.style.setProperty("--py", parallaxY.toFixed(3));
+
+        requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+}
+
+// Background moves a little as you scroll, and the card stops floating while scrolling
+let scrollTimer;
+let scrollQueued = false;
+window.addEventListener("scroll", () => {
+    body.classList.add("scrolling");
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => body.classList.remove("scrolling"), 400);
+
+    if (!scrollQueued && !reducedMotion) {
+        scrollQueued = true;
+        requestAnimationFrame(() => {
+            body.style.setProperty("--sy", window.scrollY);
+            scrollQueued = false;
+        });
+    }
+}, { passive: true });
+
+
+/* =====================================================
+   MUSIC PLAYER
+   ===================================================== */
+const player = $(".music-player");
+const audio = $(".mp-audio");
+const playBtn = $(".mp-play");
+const muteBtn = $(".mp-mute");
+const volumeSlider = $(".mp-volume");
+const seekSlider = $(".mp-seek");
+const playlistEl = $(".mp-playlist");
+const listBtn = $(".mp-list-btn");
+const messageEl = $(".mp-message");
+
+let playlist = [];
+let track = 0;
+let failedInARow = 0;
+let seeking = false;
+
+function formatTime(seconds) {
+    if (!isFinite(seconds)) return "0:00";
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return m + ":" + String(s).padStart(2, "0");
+}
+
+function setFill(slider, percent) {
+    slider.style.setProperty("--fill", percent + "%");
+}
+
+function showMessage(text) {
+    messageEl.textContent = text;
+}
+
+function renderPlaylist() {
+    playlistEl.innerHTML = "";
+    playlist.forEach((song, i) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.innerHTML = '<span class="num">' + (i + 1) + "</span>";
+        button.appendChild(document.createTextNode(song.title));
+        button.addEventListener("click", () => {
+            loadTrack(i);
+            safePlay();
+        });
+        item.appendChild(button);
+        playlistEl.appendChild(item);
+    });
+}
+
+function loadTrack(i) {
+    track = (i + playlist.length) % playlist.length;
+    const song = playlist[track];
+    audio.src = song.file;
+    $(".mp-title").textContent = song.title;
+    $(".mp-artist").textContent = song.artist || "";
+    $(".mp-current").textContent = "0:00";
+    $(".mp-duration").textContent = "0:00";
+    seekSlider.value = 0;
+    setFill(seekSlider, 0);
+    showMessage("");
+
+    playlistEl.querySelectorAll("li").forEach((li, n) => {
+        li.classList.toggle("current", n === track);
+        li.querySelector("button").setAttribute("aria-current", n === track ? "true" : "false");
+    });
+}
+
+function setPlaylist(list) {
+    if (list === playlist) return;
+    const wasPlaying = !audio.paused;
+    playlist = list;
+    failedInARow = 0;
+    renderPlaylist();
+    loadTrack(0);
+    if (wasPlaying) safePlay();
+}
+
+// audio.play() can fail (blocked autoplay, missing file), so catch it
+function safePlay() {
+    const attempt = audio.play();
+    if (attempt && attempt.catch) {
+        attempt.catch((error) => {
+            // Missing/broken files are handled by the "error" event below
+            if (error.name === "NotAllowedError") {
+                showMessage("Press ▶ to start the music.");
+            }
+            updateButtons();
+        });
+    }
+}
+
+let skipping = false;
+function handleError() {
+    if (skipping) return;
+    failedInARow++;
+    if (failedInARow >= playlist.length) {
+        showMessage("😕 The music can't be loaded right now. Try again later!");
+        audio.pause();
+        updateButtons();
+        return;
+    }
+    showMessage('Couldn\'t load "' + playlist[track].title + '". Skipping to the next song…');
+    skipping = true;
+    setTimeout(() => {
+        skipping = false;
+        loadTrack(track + 1);
+        safePlay();
+    }, 1800);
+}
+
+function updateButtons() {
+    const playing = !audio.paused;
+    playBtn.textContent = playing ? "❚❚" : "▶";
+    playBtn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+    player.classList.toggle("playing", playing);
+
+    const silent = audio.muted || audio.volume === 0;
+    muteBtn.textContent = silent ? "🔇" : audio.volume < 0.5 ? "🔉" : "🔊";
+    muteBtn.setAttribute("aria-label", silent ? "Unmute" : "Mute");
+}
+
+function setVolume(value) {
+    volumeSlider.value = value;
+    audio.volume = value / 100;
+    audio.muted = value === 0;
+    setFill(volumeSlider, value);
+    store.set("ace-volume", value);
+    updateButtons();
+}
+
+playBtn.addEventListener("click", () => {
+    if (audio.paused) {
+        failedInARow = 0;
+        safePlay();
+    } else {
+        audio.pause();
+    }
+});
+
+$(".mp-next").addEventListener("click", () => {
+    const wasPlaying = !audio.paused;
+    loadTrack(track + 1);
+    if (wasPlaying) safePlay();
+});
+
+// Previous: restarts the song if you're more than 3 seconds in, otherwise goes back one
+$(".mp-prev").addEventListener("click", () => {
+    const wasPlaying = !audio.paused;
+    if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+    } else {
+        loadTrack(track - 1);
+        if (wasPlaying) safePlay();
+    }
+});
+
+muteBtn.addEventListener("click", () => {
+    if (audio.muted || audio.volume === 0) {
+        setVolume(Number(volumeSlider.value) || 40);
+    } else {
+        audio.muted = true;
+        updateButtons();
+    }
+});
+
+volumeSlider.addEventListener("input", () => setVolume(Number(volumeSlider.value)));
+
+// Song position bar
+seekSlider.addEventListener("input", () => {
+    seeking = true;
+    setFill(seekSlider, seekSlider.value);
+    if (isFinite(audio.duration)) {
+        $(".mp-current").textContent = formatTime((seekSlider.value / 100) * audio.duration);
+    }
+});
+
+seekSlider.addEventListener("change", () => {
+    if (isFinite(audio.duration)) {
+        audio.currentTime = (seekSlider.value / 100) * audio.duration;
+    }
+    seeking = false;
+});
+
+audio.addEventListener("timeupdate", () => {
+    if (seeking || !isFinite(audio.duration)) return;
+    const percent = (audio.currentTime / audio.duration) * 100;
+    seekSlider.value = percent;
+    setFill(seekSlider, percent);
+    $(".mp-current").textContent = formatTime(audio.currentTime);
+});
+
+audio.addEventListener("loadedmetadata", () => {
+    $(".mp-duration").textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener("playing", () => {
+    failedInARow = 0;
+    showMessage("");
+});
+
+audio.addEventListener("error", () => {
+    if (audio.getAttribute("src")) handleError();
+});
+
+audio.addEventListener("ended", () => {
+    loadTrack(track + 1);
+    safePlay();
+});
+
+audio.addEventListener("play", updateButtons);
+audio.addEventListener("pause", updateButtons);
+
+// Playlist dropdown
+listBtn.addEventListener("click", () => {
+    const open = playlistEl.hidden;
+    playlistEl.hidden = !open;
+    listBtn.setAttribute("aria-expanded", String(open));
+    listBtn.setAttribute("aria-label", open ? "Hide playlist" : "Show playlist");
+});
+
+// Minimise / expand (remembered for next time; starts small on phones)
+function setMini(mini) {
+    player.classList.toggle("mini", mini);
+    store.set("ace-player-mini", mini ? "1" : "0");
+}
+
+setMini(store.get("ace-player-mini", window.innerWidth < 600 ? "1" : "0") === "1");
+
+$(".mp-min").addEventListener("click", () => {
+    setMini(true);
+    $(".mp-bubble").focus();
+});
+
+$(".mp-bubble").addEventListener("click", () => {
+    setMini(false);
+    playBtn.focus();
+});
+
+setVolume(Number(store.get("ace-volume", "40")));
+
+
+/* =====================================================
+   THEMES + THEME PICKER
+   ===================================================== */
+
+// Picks the holiday from today's date (months count from 0: January = 0)
+function themeForToday() {
+    const today = new Date();
+    const month = today.getMonth();
+    const day = today.getDate();
+
+    if (month === 2 && day <= 17) return "stpatricks";   // March 1–17
+    if (month === 9) return "halloween";                 // October
+    if (month === 10) return "thanksgiving";             // November
+    if (month === 11) return "christmas";                // December
+    return null;
+}
+
+// Order of priority: ?theme= in the address, then the 🎨 menu, then the date
+function chooseTheme() {
+    const fromAddress = new URLSearchParams(window.location.search).get("theme");
+    if (fromAddress !== null) return themes[fromAddress] ? fromAddress : null;
+
+    const holiday = store.get("ace-holiday", "auto");
+    if (holiday === "off") return null;
+    if (holiday === "auto") return themeForToday();
+    return themes[holiday] ? holiday : null;
+}
+
+function applyTheme() {
+    const name = chooseTheme();
+    const theme = themes[name];
+    const palette = store.get("ace-palette", "pastel");
+
+    // Clear the old theme
+    [...body.classList].forEach((c) => {
+        if (c === "themed" || c.startsWith("theme-") || c.startsWith("palette-")) body.classList.remove(c);
+    });
+    $$(".particle").forEach((p) => p.remove());
+    $(".lights").innerHTML = "";
+
+    if (theme) {
+        body.classList.add("themed", "theme-" + name);
+        $(".theme-banner").textContent = theme.banner;
+        $("#favicon").href = "imgs/icon-" + name + ".png";
+
+        for (let i = 0; i < 14; i++) {
+            const bulb = document.createElement("span");
+            bulb.className = "bulb";
+            $(".lights").appendChild(bulb);
+        }
+
+        if (!reducedMotion) {
+            const count = lowPower ? Math.round(theme.count / 2) : theme.count;
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement("span");
+                const opacity = random(0.4, 1);
+                const duration = random(7, 17);
+                piece.className = "particle " + theme.move;
+                piece.setAttribute("aria-hidden", "true");
+                piece.textContent = pick(theme.pieces);
+                piece.style.left = random(0, 100) + "vw";
+                piece.style.fontSize = random(10, 26) + "px";
+                piece.style.opacity = opacity;
+                piece.style.setProperty("--o", opacity);
+                piece.style.animationDuration = duration + "s";
+                piece.style.animationDelay = -random(0, duration) + "s";
+                body.appendChild(piece);
+            }
+        }
+    } else {
+        if (palette !== "pastel") body.classList.add("palette-" + palette);
+        $(".theme-banner").textContent = "";
+        $("#favicon").href = "imgs/icon.jpg";
+    }
+
+    buildSides(theme ? theme.sides : normalSides);
+    setPlaylist(theme ? theme.music : normalMusic);
+    updateChips();
+}
+
+// Theme picker menu
+const themeToggle = $(".theme-toggle");
+const themePanel = $(".theme-panel");
+
+function updateChips() {
+    const holiday = store.get("ace-holiday", "auto");
+    const palette = store.get("ace-palette", "pastel");
+    $$('[data-group="holiday"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === holiday)));
+    $$('[data-group="palette"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === palette)));
+}
+
+function setPanel(open) {
+    themePanel.hidden = !open;
+    themeToggle.setAttribute("aria-expanded", String(open));
+}
+
+themeToggle.addEventListener("click", () => setPanel(themePanel.hidden));
+
+document.addEventListener("click", (event) => {
+    if (!themePanel.hidden && !event.target.closest(".theme-picker")) setPanel(false);
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !themePanel.hidden) {
+        setPanel(false);
+        themeToggle.focus();
+    }
+});
+
+$$(".chip-group").forEach((group) => {
+    group.addEventListener("click", (event) => {
+        const chip = event.target.closest(".chip");
+        if (!chip) return;
+
+        // A ?theme= in the address would override the menu, so remove it
+        if (window.location.search.includes("theme=")) {
+            history.replaceState(null, "", window.location.pathname);
+        }
+
+        if (group.dataset.group === "holiday") {
+            store.set("ace-holiday", chip.dataset.value);
+        } else {
+            store.set("ace-palette", chip.dataset.value);
+            // Picking a colour while a holiday is showing turns the holiday off
+            if (themes[chooseTheme()]) store.set("ace-holiday", "off");
+        }
+        applyTheme();
+    });
+});
+
+applyTheme();
