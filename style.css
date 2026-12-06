@@ -1201,6 +1201,7 @@ h3 {
 .tt    { background: linear-gradient(135deg, #e6004c, #3d3d3d, #0098a6); --glow: rgba(0, 220, 230, 0.55); }
 .disc  { background: linear-gradient(135deg, #4752c4, #7983f5); --glow: rgba(110, 120, 255, 0.6); }
 .sptfy { background: linear-gradient(135deg, #1aa34a, #0d5e2a); --glow: rgba(30, 215, 96, 0.6); }
+.insta { background: linear-gradient(45deg, #e8851f, #d62976 45%, #962fbf 75%, #4f5bd5); --glow: rgba(214, 41, 118, 0.6); }
 .email { background: linear-gradient(135deg, #0098a6, #4fb2ff); --glow: rgba(104, 187, 241, 0.6);}
 
 /* =====================================================
