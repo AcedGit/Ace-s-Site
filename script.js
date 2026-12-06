@@ -58,6 +58,29 @@ const themes = {
 // Side decorations for the normal (non-holiday) site
 const normalSides = ["💖", "🎮", "✨", "⭐", "💜", "🕹️", "🌸", "🏆"];
 
+// ===== LIVE STATUS =====
+// Your Discord user ID (a long number, NOT your username). Leave it empty ("") to turn live status off.
+// You also need to be in the Lanyard Discord server for this to work: discord.gg/UrXF2cfJ7F
+const discordId = "";
+
+// Special apps/games, checked first. "match" is part of the name Discord shows (not case-sensitive).
+// state = the colour: gaming (red), building (purple), beats (pink), coding (blue), music (green)
+const statusRules = [
+    { match: "Roblox Studio",      state: "building", text: "Currently: Building in Roblox Studio" },
+    { match: "FL Studio",          state: "beats",    text: "Currently: Making beats" },
+    { match: "Visual Studio Code", state: "coding",   text: "Currently: Coding" }
+];
+
+// What the status says in each situation
+const statusTexts = {
+    offline: "Currently: Offline (or sleeping)",
+    gaming:  "Currently: Gaming (either by myself or with my girlfriend)",
+    music:   "Currently: Listening to music",
+    busy:    "Currently: Busy",
+    away:    "Currently: Away",
+    online:  "Currently: Online"
+};
+
 
 /* =====================================================
    HELPERS
@@ -835,6 +858,68 @@ if ("IntersectionObserver" in window) {
     progressBoxes.forEach((box) => watcher.observe(box));
 } else {
     progressBoxes.forEach(fillProgress);
+}
+
+
+/* =====================================================
+   LIVE STATUS (from Discord, through Lanyard)
+   Checks every 30 seconds. If it can't load, the text in index.html stays.
+   ===================================================== */
+const statusBox = $(".status");
+
+function setStatus(state, text, detail) {
+    statusBox.dataset.state = state;
+    $(".status-text").textContent = text;
+    const detailEl = $(".status-detail");
+    detailEl.textContent = detail || "";
+    detailEl.hidden = !detail;
+}
+
+function readPresence(data) {
+    if (data.discord_status === "offline") {
+        setStatus("offline", statusTexts.offline);
+        return;
+    }
+
+    // Activity type 0 = "Playing" (games and apps Discord detects)
+    const playing = (data.activities || []).filter((a) => a.type === 0);
+
+    for (const rule of statusRules) {
+        const app = playing.find((a) => a.name.toLowerCase().includes(rule.match.toLowerCase()));
+        if (app) {
+            setStatus(rule.state, rule.text, app.details || "");
+            return;
+        }
+    }
+
+    if (playing.length > 0) {
+        setStatus("gaming", statusTexts.gaming, "🎮 Playing " + playing[0].name);
+        return;
+    }
+
+    if (data.listening_to_spotify && data.spotify) {
+        setStatus("music", statusTexts.music, "🎵 " + data.spotify.song + " by " + data.spotify.artist.split(";")[0]);
+        return;
+    }
+
+    if (data.discord_status === "dnd") setStatus("busy", statusTexts.busy);
+    else if (data.discord_status === "idle") setStatus("away", statusTexts.away);
+    else setStatus("online", statusTexts.online);
+}
+
+async function checkStatus() {
+    try {
+        const response = await fetch("https://api.lanyard.rest/v1/users/" + discordId);
+        const result = await response.json();
+        if (result.success) readPresence(result.data);
+    } catch (e) {
+        // No internet or Lanyard is down: keep whatever is showing
+    }
+}
+
+if (discordId) {
+    checkStatus();
+    setInterval(checkStatus, 30000);
 }
 
 

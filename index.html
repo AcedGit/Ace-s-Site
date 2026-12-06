@@ -55,11 +55,16 @@
             <h1>Welcome to my site!</h1>
             <p class="header-text">Here, you'll find my socials, friend codes for games, etc.</p>
 
-            <!-- STATUS: change the text, and data-state to "online", "busy" or "away" -->
-            <p class="status" data-state="busy">
+            <!-- STATUS
+                 This updates by itself from your Discord status (see "LIVE STATUS" in script.js).
+                 The text below is only shown if the live status can't load. -->
+            <div class="status" data-state="online" aria-live="polite">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span>Currently: building this website</span>
-            </p>
+                <span class="status-words">
+                    <span class="status-text">Currently: building this website</span>
+                    <span class="status-detail" hidden></span>
+                </span>
+            </div>
         </header>
 
         <!-- ABOUT ME: edit the text below to whatever you like -->
@@ -67,7 +72,7 @@
             <h2 id="about-title">About me</h2>
             <p class="about-text">
                 Hii guys! I'm Ace, the owner of this site. I like to game, code, and make music!
-                I'm taken by my big, muscular, handsome, sweaty dada🤤, but I'm open to making new friends!
+                I'm taken by my beautiful girlfriend, but I'm open to making new friends!
             </p>
 
             <h3>Things I'm into</h3>

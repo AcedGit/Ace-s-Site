@@ -453,36 +453,69 @@ body.scrolling .card {
     font-weight: bold;
 }
 
-/* Status indicator */
+/* Status indicator
+   Each state has its own colour; the dot blinks in that colour. */
 .status {
+    --dot: #2ecc71;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin: 14px 0 0;
-    padding: 6px 14px;
+    padding: 7px 16px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.65);
     color: #3b1d5a;
     font-size: 0.88rem;
     font-weight: bold;
+    text-align: left;
+    transition: background 0.3s;
+}
+
+.status-words {
+    display: flex;
+    flex-direction: column;
+}
+
+.status-detail {
+    font-size: 0.75rem;
+    font-weight: normal;
+    opacity: 0.85;
+}
+
+.status-detail[hidden] {
+    display: none;
 }
 
 .status-dot {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
     border-radius: 50%;
-    background: #f5a623;
-    color: #f5a623;
-    animation: status-pulse 2s ease-out infinite;
+    background: var(--dot);
+    box-shadow: 0 0 8px var(--dot);
+    animation: status-blink 1.6s ease-in-out infinite;
+    transition: background 0.4s, box-shadow 0.4s;
 }
 
-.status[data-state="online"] .status-dot { background: #2ecc71; color: #2ecc71; }
-.status[data-state="away"] .status-dot   { background: #9b9b9b; color: #9b9b9b; animation: none; }
+@keyframes status-blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.25; transform: scale(0.8); }
+}
 
-@keyframes status-pulse {
-    0%   { box-shadow: 0 0 0 0 currentColor; }
-    70%  { box-shadow: 0 0 0 8px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
+.status[data-state="offline"]  { --dot: #9a9a9a; }
+.status[data-state="gaming"]   { --dot: #ff2d46; }
+.status[data-state="music"]    { --dot: #1ed760; }
+.status[data-state="building"] { --dot: #a64dff; }
+.status[data-state="beats"]    { --dot: #ff4fa7; }
+.status[data-state="coding"]   { --dot: #2f8cff; }
+.status[data-state="busy"]     { --dot: #ff8a00; }
+.status[data-state="away"]     { --dot: #f5c400; }
+.status[data-state="online"]   { --dot: #2ecc71; }
+
+/* Offline blinks slower, like it's asleep */
+.status[data-state="offline"] .status-dot {
+    animation-duration: 3s;
+    box-shadow: none;
 }
 
 section {
