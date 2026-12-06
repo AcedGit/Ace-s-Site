@@ -868,6 +868,12 @@ if ("IntersectionObserver" in window) {
 const statusBox = $(".status");
 
 function setStatus(state, text, detail) {
+    const changed = statusBox.dataset.state !== state || $(".status-text").textContent !== text;
+    if (changed && !reducedMotion) {
+        statusBox.classList.remove("status-changed");
+        void statusBox.offsetWidth;          // restarts the animation
+        statusBox.classList.add("status-changed");
+    }
     statusBox.dataset.state = state;
     $(".status-text").textContent = text;
     const detailEl = $(".status-detail");
@@ -907,19 +913,89 @@ function readPresence(data) {
     else setStatus("online", statusTexts.online);
 }
 
+// Backup: ask Lanyard once (used if the live connection can't be made)
 async function checkStatus() {
     try {
-        const response = await fetch("https://api.lanyard.rest/v1/users/" + discordId);
+        const response = await fetch("https://api.lanyard.rest/v1/users/" + discordId, { cache: "no-store" });
         const result = await response.json();
-        if (result.success) readPresence(result.data);
+        if (result.success) {
+            readPresence(result.data);
+        } else {
+            console.warn("[Live status] Lanyard said no:", result.error && result.error.message);
+        }
     } catch (e) {
-        // No internet or Lanyard is down: keep whatever is showing
+        console.warn("[Live status] Couldn't reach Lanyard:", e.message);
     }
 }
 
-if (discordId) {
+// Live connection: Lanyard pushes every change to the site the moment it happens
+let socket = null;
+let heartbeat = null;
+let backupTimer = null;
+let retryDelay = 2000;
+
+function connectLive() {
+    if (!("WebSocket" in window)) {
+        startBackup();
+        return;
+    }
+
+    socket = new WebSocket("wss://api.lanyard.rest/socket");
+
+    socket.addEventListener("message", (event) => {
+        let message;
+        try {
+            message = JSON.parse(event.data);
+        } catch (e) {
+            return;
+        }
+
+        // op 1 = "Hello": start sending heartbeats and say which user we want
+        if (message.op === 1) {
+            clearInterval(heartbeat);
+            heartbeat = setInterval(() => {
+                if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ op: 3 }));
+            }, message.d.heartbeat_interval);
+            socket.send(JSON.stringify({ op: 2, d: { subscribe_to_id: discordId } }));
+        }
+
+        // op 0 = an event: the first status, then every change after that
+        if (message.op === 0 && (message.t === "INIT_STATE" || message.t === "PRESENCE_UPDATE")) {
+            readPresence(message.d);
+            stopBackup();
+            retryDelay = 2000;
+            if (message.t === "INIT_STATE") console.log("[Live status] Connected live ⚡");
+        }
+    });
+
+    socket.addEventListener("close", () => {
+        clearInterval(heartbeat);
+        // Lost connection: use the backup check, and try to reconnect (waiting a bit longer each time)
+        startBackup();
+        setTimeout(connectLive, retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 60000);
+    });
+
+    socket.addEventListener("error", () => socket.close());
+}
+
+function startBackup() {
+    if (backupTimer) return;
     checkStatus();
-    setInterval(checkStatus, 30000);
+    backupTimer = setInterval(checkStatus, 30000);
+}
+
+function stopBackup() {
+    clearInterval(backupTimer);
+    backupTimer = null;
+}
+
+if (discordId) {
+    console.log("[Live status] Turned on for Discord ID " + discordId);
+    checkStatus();       // show something straight away
+    connectLive();       // then switch to live updates
+} else {
+    console.log("[Live status] Off (no Discord ID in script.js)");
 }
 
 

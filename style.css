@@ -512,6 +512,17 @@ body.scrolling .card {
 .status[data-state="away"]     { --dot: #f5c400; }
 .status[data-state="online"]   { --dot: #2ecc71; }
 
+/* Little pop when the status changes */
+.status.status-changed {
+    animation: status-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes status-pop {
+    0%   { transform: scale(0.92); box-shadow: 0 0 0 0 var(--dot); }
+    50%  { transform: scale(1.05); box-shadow: 0 0 0 8px transparent; }
+    100% { transform: scale(1); }
+}
+
 /* Offline blinks slower, like it's asleep */
 .status[data-state="offline"] .status-dot {
     animation-duration: 3s;
