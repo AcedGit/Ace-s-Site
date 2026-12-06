@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page not found · RealAced</title>
+    <!-- Keeps this page out of Google results -->
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#d9a8ff">
+    <!-- Paths start with / so they work from any wrong address, like realaced.com/a/b/c -->
+    <link rel="icon" href="/imgs/icon.jpg">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            align-items: center;
+            padding: 24px 16px;
+        }
+
+        .lost {
+            max-width: 480px;
+        }
+
+        .lost-gif {
+            width: 170px;
+            height: auto;
+            border-radius: 20px;
+            border: 3px solid var(--glass-border);
+            box-shadow: 0 10px 24px var(--shadow);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .big-404 {
+            margin: 14px 0 4px;
+            font-size: 5.5rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 4px;
+            background: var(--chip);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: wobble 2.6s ease-in-out infinite;
+        }
+
+        @keyframes wobble {
+            0%, 100% { transform: rotate(-2deg); }
+            50%      { transform: rotate(2deg) scale(1.03); }
+        }
+
+        .lost h1 {
+            margin: 0 0 8px;
+            font-size: 1.6rem;
+        }
+
+        .lost p {
+            margin: 0 0 14px;
+            line-height: 1.5;
+        }
+
+        .bad-path {
+            display: inline-block;
+            max-width: 100%;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: var(--glass-strong);
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        .lost .hero-buttons {
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+    <main class="card glass lost">
+        <img src="/imgs/gir_error.gif" alt="GIR looking confused" class="lost-gif">
+        <div class="big-404" aria-hidden="true">404</div>
+        <h1>Uh oh! This page doesn't exist</h1>
+        <p>Either the link is wrong, or GIR got to it first. 🤖</p>
+        <p><span class="bad-path"></span></p>
+        <div class="hero-buttons">
+            <a href="/" class="btn hero-btn">🏠 Take me home</a>
+            <a href="/#projects" class="btn hero-btn hero-btn-alt">🚀 See my projects</a>
+        </div>
+    </main>
+
+    <script>
+        // Show the address that didn't work
+        document.querySelector(".bad-path").textContent = "realaced.com" + window.location.pathname;
+
+        // Use the same colours the visitor picked on the main site (if any)
+        try {
+            const palette = localStorage.getItem("ace-palette");
+            if (palette && palette !== "pastel") document.body.classList.add("palette-" + palette);
+        } catch (e) { /* ignore */ }
+    </script>
+</body>
+</html>

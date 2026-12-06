@@ -457,7 +457,9 @@
         </div>
 
         <div class="dancer">
-            <img src="imgs/Gir_dance.gif" alt="GIR dancing" class="dance-gif">
+            <!-- A small looping video instead of the big GIF (127 KB instead of 2.4 MB) -->
+            <video class="dance-gif" src="imgs/gir-dance.mp4" poster="imgs/gir-dance-poster.jpg"
+                   autoplay loop muted playsinline aria-label="GIR dancing"></video>
         </div>
 
         <footer>
@@ -521,5 +523,9 @@
     <div class="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
+
+    <!-- ===== VISITOR STATS (Cloudflare Web Analytics) =====
+         Paste the snippet from Cloudflare (Web Analytics > Manage site) on the empty line below. -->
+
 </body>
 </html>

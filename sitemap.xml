@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tells search engines which pages are on the site.
+     If you add more pages later, copy the <url> block for each one. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://realaced.com/</loc>
+        <lastmod>2026-12-06</lastmod>
+    </url>
+</urlset>

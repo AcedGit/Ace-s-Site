@@ -1,0 +1,5 @@
+# Lets search engines look at the whole site
+User-agent: *
+Allow: /
+
+Sitemap: https://realaced.com/sitemap.xml

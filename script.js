@@ -400,6 +400,7 @@ avatar.addEventListener("animationend", () => avatar.classList.remove("spin"));
 
 // 4. Click GIR 3 times
 const gir = $(".dance-gif");
+if (reducedMotion) gir.pause();   // no dancing for people who turn animations off
 let girClicks = 0;
 gir.addEventListener("click", () => {
     gir.classList.remove("jump");
