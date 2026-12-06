@@ -61,7 +61,7 @@ const normalSides = ["💖", "🎮", "✨", "⭐", "💜", "🕹️", "🌸", "�
 // ===== LIVE STATUS =====
 // Your Discord user ID (a long number, NOT your username). Leave it empty ("") to turn live status off.
 // You also need to be in the Lanyard Discord server for this to work: discord.gg/UrXF2cfJ7F
-const discordId = "";
+const discordId = "1061671631128375377";
 
 // Special apps/games, checked first. "match" is part of the name Discord shows (not case-sensitive).
 // state = the colour: gaming (red), building (purple), beats (pink), coding (blue), music (green)
