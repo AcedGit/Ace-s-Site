@@ -3,9 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ace's site</title>
-    <meta name="description" content="Ace's socials, projects, usernames and game friend codes.">
+    <!-- SEARCH + SOCIAL PREVIEWS
+         This is what shows up on Google and when someone shares your link on Discord, etc.
+         The preview image needs the full web address, so it only works once the site is online at realaced.com -->
+    <title>Ace (RealAced) · Roblox Dev, Geometry Dash Modder &amp; Beatmaker</title>
+    <meta name="description" content="Hey, I'm Ace! I build Roblox games like Until the Rails Run, make Geometry Dash mods like Trigger Visualizer Plus, and make beats in FL Studio. Find my projects, socials and friend codes here.">
+    <meta name="author" content="Ace (RealAced)">
+    <meta name="theme-color" content="#d9a8ff">
+    <link rel="canonical" href="https://realaced.com/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RealAced">
+    <meta property="og:url" content="https://realaced.com/">
+    <meta property="og:title" content="Ace (RealAced) · Roblox Dev, Geometry Dash Modder & Beatmaker">
+    <meta property="og:description" content="My projects, socials and friend codes, all in one place. Come say hi!">
+    <meta property="og:image" content="https://realaced.com/imgs/social-preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ace's profile picture next to the text: Ace, Roblox dev, Geometry Dash modder and beatmaker">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ace (RealAced) · Roblox Dev, Geometry Dash Modder & Beatmaker">
+    <meta name="twitter:description" content="My projects, socials and friend codes, all in one place. Come say hi!">
+    <meta name="twitter:image" content="https://realaced.com/imgs/social-preview.jpg">
+
+    <!-- Tells search engines who this site is about and links your accounts together -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Ace",
+        "alternateName": "RealAced",
+        "url": "https://realaced.com/",
+        "image": "https://realaced.com/imgs/icon.jpg",
+        "sameAs": [
+            "https://youtube.com/@RealAcedRoblox",
+            "https://tiktok.com/@realaced",
+            "https://www.roblox.com/users/156005561/profile"
+        ]
+    }
+    </script>
+
     <link rel="icon" href="imgs/icon.jpg" id="favicon">
+    <link rel="apple-touch-icon" href="imgs/icon.jpg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -36,8 +77,26 @@
                 <button class="chip" data-value="candy"><span class="swatch sw-candy"></span>Cotton candy</button>
                 <button class="chip" data-value="midnight"><span class="swatch sw-midnight"></span>Midnight</button>
             </div>
+            <p class="panel-title">Sound effects</p>
+            <div class="chip-group" data-group="sfx">
+                <button class="chip" data-value="on">🔔 On</button>
+                <button class="chip" data-value="off">🔕 Off</button>
+            </div>
         </div>
     </div>
+
+    <!-- Quick navigation bar (top of the screen) -->
+    <nav class="quick-nav glass" aria-label="Sections">
+        <a href="#about" data-section="about">👋 <span>About</span></a>
+        <a href="#projects" data-section="projects">🚀 <span>Projects</span></a>
+        <a href="#socials" data-section="socials">💬 <span>Socials</span></a>
+        <a href="#games" data-section="games">🎮 <span>Games</span></a>
+        <a href="#contact" data-section="contact">✉️ <span>Contact</span></a>
+        <span class="nav-pill" aria-hidden="true"></span>
+    </nav>
+
+    <!-- Back to top button (shows up after scrolling down) -->
+    <a href="#main" class="to-top" aria-label="Back to top" hidden>↑</a>
 
     <main class="card glass" id="main">
         <!-- Holiday extras: filled in by script.js when a theme is active -->
@@ -52,8 +111,23 @@
 
         <header class="header">
             <img src="imgs/icon.jpg" alt="Ace's profile picture" class="avatar">
-            <h1>Welcome to my site!</h1>
-            <p class="header-text">Here, you'll find my socials, friend codes for games, etc.</p>
+            <h1>Hey, I'm Ace 👋</h1>
+
+            <!-- The words in data-words take turns being typed out. Separate them with | -->
+            <p class="tagline">
+                <span class="tagline-start">I'm a</span>
+                <span class="typer" data-words="Roblox game dev|Geometry Dash modder|beatmaker|YouTuber|gamer">Roblox game dev</span>
+            </p>
+
+            <p class="intro">
+                Welcome to my little corner of the internet! Check out what I'm building,
+                find me on socials, or grab my friend codes and let's play together.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#projects" class="btn hero-btn">🚀 See my projects</a>
+                <a href="#games" class="btn hero-btn hero-btn-alt">🎮 Friend codes</a>
+            </div>
 
             <!-- STATUS
                  This updates by itself from your Discord status (see "LIVE STATUS" in script.js).
@@ -68,7 +142,7 @@
         </header>
 
         <!-- ABOUT ME: edit the text below to whatever you like -->
-        <section class="panel" aria-labelledby="about-title">
+        <section class="panel" id="about" aria-labelledby="about-title">
             <h2 id="about-title">About me</h2>
             <p class="about-text">
                 Hii guys! I'm Ace, the owner of this site. I like to game, code, and make music!
@@ -92,7 +166,7 @@
              data-status: "progress", "done" or "planned"
              Screenshots: put them in imgs/projects and add a <button class="shot"> for each one.
              The first project has class="project featured" so it spans the full width. -->
-        <section aria-labelledby="projects-title">
+        <section id="projects" aria-labelledby="projects-title">
             <h2 id="projects-title">Projects</h2>
             <div class="projects">
 
@@ -266,7 +340,7 @@
             </div>
         </section>
 
-        <section aria-labelledby="socials-title">
+        <section id="socials" aria-labelledby="socials-title">
             <h2 id="socials-title">Socials</h2>
             <div class="social-buttons">
                 <a href="https://youtube.com/@RealAcedRoblox" class="btn yt" target="_blank" rel="noopener" aria-label="YouTube (opens in a new tab)">YouTube</a>
@@ -276,7 +350,7 @@
             </div>
         </section>
 
-        <section aria-labelledby="games-title">
+        <section id="games" aria-labelledby="games-title">
             <h2 id="games-title">Games &amp; usernames</h2>
             <div class="game-codes">
 
@@ -351,7 +425,7 @@
              It's stored backwards in data-u (before the @) and data-d (after the @),
              and only put together when someone clicks "Show my email".
              To change it, type the new parts backwards: "abc@gmail.com" -> data-u="cba" data-d="moc.liamg" -->
-        <section class="contact panel" aria-labelledby="contact-title">
+        <section class="contact panel" id="contact" aria-labelledby="contact-title">
             <h2 id="contact-title">Contact</h2>
             <p class="contact-text">✉️ Inquiries, collabs, or need support with one of my mods? Email me!</p>
 
@@ -368,7 +442,7 @@
                 <noscript><p>Turn on JavaScript to see my email.</p></noscript>
             </div>
 
-            <p class="contact-note">🤖 Hidden from spam bots. Humans only!</p>
+            <p class="contact-note">🤖 Email's tucked until you click the button</p>
         </section>
 
         <div class="dancer">

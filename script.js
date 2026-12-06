@@ -131,6 +131,29 @@ function toast(message, time = 2800) {
 
 
 /* =====================================================
+   SOUND EFFECTS (from the sfx folder)
+   Visitors can turn these off in the 🎨 menu.
+   ===================================================== */
+const sounds = {
+    pop: new Audio("sfx/decoPop.mp3"),
+    secret: new Audio("sfx/SecretFound.mp3")
+};
+Object.values(sounds).forEach((s) => (s.preload = "auto"));
+
+function playSound(name, volume = 0.5, varyPitch = false) {
+    if (store.get("ace-sfx", "on") !== "on") return;
+    const sound = sounds[name].cloneNode();   // a copy, so sounds can overlap
+    sound.volume = volume;
+    if (varyPitch) {
+        sound.preservesPitch = false;
+        sound.playbackRate = random(0.85, 1.2);   // each pop sounds a little different
+    }
+    sound.play().catch(() => { /* blocked or missing: just stay quiet */ });
+    return sound;
+}
+
+
+/* =====================================================
    COPY BUTTONS (with a fallback for strict browsers)
    ===================================================== */
 function fallbackCopy(text) {
@@ -280,8 +303,20 @@ function updateSecretCount() {
     $(".secret-count").textContent = "(" + foundSecrets.length + "/" + secretList.length + " found)";
 }
 
+// Plays the secret sound and turns the music down while it plays
+function playSecretSound() {
+    const sound = playSound("secret", 0.6);
+    const musicPlayer = document.querySelector(".mp-audio");
+    if (!sound || musicPlayer.paused) return;
+    const normal = musicPlayer.volume;
+    musicPlayer.volume = normal * 0.3;
+    sound.addEventListener("ended", () => (musicPlayer.volume = normal));
+    sound.addEventListener("error", () => (musicPlayer.volume = normal));
+}
+
 function foundSecret(id, message) {
     if (!foundSecrets.includes(id)) {
+        playSecretSound();
         foundSecrets.push(id);
         store.set("ace-secrets", JSON.stringify(foundSecrets));
         updateSecretCount();
@@ -444,6 +479,7 @@ function popDeco(deco, slot, perSide) {
         }
     }
 
+    playSound("pop", 0.45, true);
     deco.classList.add("popped");
     setTimeout(() => {
         placeDeco(deco, slot, perSide);
@@ -1000,6 +1036,122 @@ if (discordId) {
 
 
 /* =====================================================
+   QUICK NAVIGATION
+   Highlights the section you're looking at and slides the pill to it.
+   ===================================================== */
+const navLinks = [...$$(".quick-nav a")];
+const navPill = $(".nav-pill");
+const toTop = $(".to-top");
+
+function movePill(link) {
+    if (!link) {
+        navPill.style.opacity = "0";
+        navLinks.forEach((l) => {
+            l.classList.remove("active");
+            l.removeAttribute("aria-current");
+        });
+        return;
+    }
+    navLinks.forEach((l) => {
+        l.classList.toggle("active", l === link);
+        if (l === link) l.setAttribute("aria-current", "true");
+        else l.removeAttribute("aria-current");
+    });
+    navPill.style.left = link.offsetLeft + "px";
+    navPill.style.width = link.offsetWidth + "px";
+    navPill.style.opacity = "1";
+}
+
+let currentSection = null;
+
+function updateNav() {
+    // The section whose top has passed the upper third of the screen is the current one
+    const line = window.innerHeight * 0.35;
+    let found = null;
+    navLinks.forEach((link) => {
+        const section = document.getElementById(link.dataset.section);
+        if (section && section.getBoundingClientRect().top <= line) found = link;
+    });
+    // At the very bottom of the page, highlight the last section
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        found = navLinks[navLinks.length - 1];
+    }
+    if (found !== currentSection) {
+        currentSection = found;
+        movePill(found);
+    }
+
+    const scrolled = window.scrollY > 300;
+    toTop.hidden = !scrolled;
+    body.classList.toggle("scrolled", window.scrollY > 20);
+}
+
+let navQueued = false;
+window.addEventListener("scroll", () => {
+    if (navQueued) return;
+    navQueued = true;
+    requestAnimationFrame(() => {
+        updateNav();
+        navQueued = false;
+    });
+}, { passive: true });
+
+window.addEventListener("resize", () => movePill(currentSection));
+updateNav();
+
+// Back to top: scroll all the way up, then move keyboard focus to the page
+toTop.addEventListener("click", (event) => {
+    event.preventDefault();
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    $("#main").setAttribute("tabindex", "-1");
+    $("#main").focus({ preventScroll: true });
+});
+
+
+/* =====================================================
+   TYPING TAGLINE
+   Types and deletes each word in data-words, one after another.
+   ===================================================== */
+const typer = $(".typer");
+const typerWords = typer.dataset.words.split("|");
+typer.setAttribute("aria-label", typerWords.join(", "));
+
+if (!reducedMotion && typerWords.length > 1) {
+    let wordIndex = 0;
+    let letters = typerWords[0].length;
+    let deleting = true;
+
+    function typeStep() {
+        const word = typerWords[wordIndex];
+        typer.textContent = word.slice(0, letters);
+
+        if (deleting) {
+            letters--;
+            if (letters < 0) {
+                deleting = false;
+                wordIndex = (wordIndex + 1) % typerWords.length;
+                letters = 0;
+                setTimeout(typeStep, 300);
+                return;
+            }
+            setTimeout(typeStep, 45);
+        } else {
+            letters++;
+            if (letters > typerWords[wordIndex].length) {
+                deleting = true;
+                letters = typerWords[wordIndex].length;
+                setTimeout(typeStep, 1800);   // pause on the full word
+                return;
+            }
+            setTimeout(typeStep, 85);
+        }
+    }
+
+    setTimeout(typeStep, 2500);
+}
+
+
+/* =====================================================
    THEMES + THEME PICKER
    ===================================================== */
 
@@ -1088,6 +1240,8 @@ function updateChips() {
     const palette = store.get("ace-palette", "pastel");
     $$('[data-group="holiday"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === holiday)));
     $$('[data-group="palette"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === palette)));
+    const sfx = store.get("ace-sfx", "on");
+    $$('[data-group="sfx"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === sfx)));
 }
 
 function setPanel(open) {
@@ -1112,6 +1266,14 @@ $$(".chip-group").forEach((group) => {
     group.addEventListener("click", (event) => {
         const chip = event.target.closest(".chip");
         if (!chip) return;
+
+        // Sound effects on/off doesn't change the theme
+        if (group.dataset.group === "sfx") {
+            store.set("ace-sfx", chip.dataset.value);
+            updateChips();
+            playSound("pop", 0.45);   // a little preview when turning them on
+            return;
+        }
 
         // A ?theme= in the address would override the menu, so remove it
         if (window.location.search.includes("theme=")) {
