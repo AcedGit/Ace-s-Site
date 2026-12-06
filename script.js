@@ -41,8 +41,8 @@ const themes = {
         sides: ["🎄", "🎁", "⛄", "🔔", "🍪", "🎅", "🦌", "⭐"],
         music: [
             { file: "music/christmas/lofi1.mp3", title: "Merry Christmas", artist: "lofi geek" },
-            { file: "music/christmas/lofi2.mp3", title: "Christmas Lo-fi 2", artist: "Unknown artist" },
-            { file: "music/christmas/lofi3.mp3", title: "Christmas Lo-fi 3", artist: "Unknown artist" }
+            { file: "music/christmas/lofi2.mp3", title: "Jazzy Christmas Lofi", artist: "RhythMetz" },
+            { file: "music/christmas/lofi3.mp3", title: "Jingle Bells (Lofi Version)", artist: "Jobii" }
         ]
     },
     stpatricks: {
@@ -176,6 +176,38 @@ $$(".btn").forEach((button) => {
         button.appendChild(ripple);
         ripple.addEventListener("animationend", () => ripple.remove());
     });
+});
+
+
+/* =====================================================
+   CONTACT EMAIL (hidden from spam bots)
+   The address is stored backwards and only built when a visitor clicks.
+   ===================================================== */
+const contactBox = $(".contact-box");
+const flip = (text) => text.split("").reverse().join("");
+
+$(".reveal-email").addEventListener("click", () => {
+    const address = flip(contactBox.dataset.u) + "@" + flip(contactBox.dataset.d);
+    $(".email-address").textContent = address;
+    $(".email-open").href = "mailto:" + address;
+    $(".reveal-email").hidden = true;
+    $(".email-revealed").hidden = false;
+    $(".email-open").focus();
+});
+
+$(".email-copy").addEventListener("click", async () => {
+    const button = $(".email-copy");
+    const address = $(".email-address").textContent;
+    if (await copyText(address)) {
+        button.textContent = "Copied!";
+        button.classList.add("copied");
+        setTimeout(() => {
+            button.textContent = "Copy";
+            button.classList.remove("copied");
+        }, 1500);
+    } else {
+        toast("Press Ctrl+C to copy my email");
+    }
 });
 
 
@@ -709,6 +741,101 @@ $(".mp-bubble").addEventListener("click", () => {
 });
 
 setVolume(Number(store.get("ace-volume", "40")));
+
+
+/* =====================================================
+   SCREENSHOT VIEWER
+   Click a project screenshot to see it big.
+   Arrow keys or the ‹ › buttons flip between that project's screenshots.
+   ===================================================== */
+const lightbox = $(".lightbox");
+const lbImg = $(".lb-img");
+const lbCaption = $(".lb-caption");
+let gallery = [];
+let galleryIndex = 0;
+
+function showShot(i) {
+    galleryIndex = (i + gallery.length) % gallery.length;
+    const shot = gallery[galleryIndex];
+    lbImg.src = shot.dataset.full;
+    lbImg.alt = shot.querySelector("img").alt;
+    const count = gallery.length > 1 ? "  (" + (galleryIndex + 1) + "/" + gallery.length + ")" : "";
+    lbCaption.textContent = (shot.dataset.caption || "") + count;
+}
+
+$$(".shots").forEach((group) => {
+    const shots = [...group.querySelectorAll(".shot")];
+    shots.forEach((shot, i) => {
+        shot.addEventListener("click", () => {
+            gallery = shots;
+            const several = shots.length > 1;
+            $(".lb-prev").hidden = !several;
+            $(".lb-next").hidden = !several;
+            showShot(i);
+            if (typeof lightbox.showModal === "function") {
+                lightbox.showModal();
+            } else {
+                window.open(shot.dataset.full, "_blank");   // very old browsers
+            }
+        });
+    });
+});
+
+$(".lb-close").addEventListener("click", () => lightbox.close());
+$(".lb-prev").addEventListener("click", () => showShot(galleryIndex - 1));
+$(".lb-next").addEventListener("click", () => showShot(galleryIndex + 1));
+
+// Clicking the dark area around the picture closes it
+lightbox.addEventListener("click", (event) => {
+    if (event.target === lightbox) lightbox.close();
+});
+
+lightbox.addEventListener("keydown", (event) => {
+    if (gallery.length < 2) return;
+    if (event.key === "ArrowLeft") showShot(galleryIndex - 1);
+    if (event.key === "ArrowRight") showShot(galleryIndex + 1);
+});
+
+
+/* =====================================================
+   PROGRESS BARS
+   Fill up (and count up) when they scroll into view.
+   ===================================================== */
+function fillProgress(box) {
+    const target = Math.max(0, Math.min(100, Number(box.dataset.progress) || 0));
+    const fill = box.querySelector(".progress-fill");
+    const number = box.querySelector(".progress-number");
+    fill.style.width = target + "%";
+
+    if (reducedMotion) {
+        number.textContent = target + "%";
+        return;
+    }
+    const start = performance.now();
+    const duration = 1600;
+    function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        number.textContent = Math.round(target * eased) + "%";
+        if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+}
+
+const progressBoxes = $$(".progress");
+if ("IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                fillProgress(entry.target);
+                watcher.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.4 });
+    progressBoxes.forEach((box) => watcher.observe(box));
+} else {
+    progressBoxes.forEach(fillProgress);
+}
 
 
 /* =====================================================

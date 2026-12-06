@@ -53,7 +53,7 @@
         <header class="header">
             <img src="imgs/icon.jpg" alt="Ace's profile picture" class="avatar">
             <h1>Welcome to my site!</h1>
-            <p class="header-text">Here, you'll find my socials, friend codes for games, etc. (make sure you're on PC for the full experience)</p>
+            <p class="header-text">Here, you'll find my socials, friend codes for games, etc.</p>
 
             <!-- STATUS: change the text, and data-state to "online", "busy" or "away" -->
             <p class="status" data-state="busy">
@@ -82,32 +82,182 @@
             <p class="now">🛠️ Finishing this website and getting it on its own domain.</p>
         </section>
 
-        <!-- PROJECTS: copy a <div class="project"> block to add another.
-             data-status can be "progress", "done" or "planned" -->
+        <!-- PROJECTS
+             To add a project, copy one <article class="project"> block.
+             data-status: "progress", "done" or "planned"
+             Screenshots: put them in imgs/projects and add a <button class="shot"> for each one.
+             The first project has class="project featured" so it spans the full width. -->
         <section aria-labelledby="projects-title">
             <h2 id="projects-title">Projects</h2>
             <div class="projects">
-                <div class="project" data-status="progress">
-                    <span class="project-emoji" aria-hidden="true">🌐</span>
-                    <h3>This website</h3>
-                    <p>My own site with holiday themes, a music player and a few secrets hidden around it.</p>
-                    <span class="tag">In progress</span>
-                </div>
 
-                <div class="project" data-status="progress">
-                    <span class="project-emoji" aria-hidden="true">🎬</span>
-                    <h3>YouTube &amp; TikTok</h3>
-                    <p>Gaming videos and clips, mostly Roblox.</p>
-                    <span class="tag">Ongoing</span>
-                    <a href="https://youtube.com/@RealAcedRoblox" class="project-link" target="_blank" rel="noopener">Watch →</a>
-                </div>
+                <!-- Roblox game -->
+                <article class="project featured" data-status="progress">
+                    <div class="project-cover shots">
+                        <button class="shot" type="button"
+                                data-full="imgs/projects/RobloxProject1-web.jpg"
+                                data-caption="Until the Rails Run: the conductor's waiting for you…">
+                            <img src="imgs/projects/RobloxProject1-web.jpg" alt="Screenshot from Until the Rails Run: a grinning train conductor in a forest, holding a red lantern" loading="lazy">
+                        </button>
+                        <span class="shot-count" aria-hidden="true">🔍 Click to enlarge</span>
+                        <span class="beta-badge">BETA</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-head">
+                            <h3>🚂 Until the Rails Run</h3>
+                            <span class="tag">In progress</span>
+                        </div>
+                        <p>My own Roblox survival game! Make it through the nights and hunt for parts to repair the train before it's too late. It's in beta right now and I'm still adding to it.</p>
+                        <ul class="tools" aria-label="Made with">
+                            <li>Roblox Studio</li>
+                            <li>Lua</li>
+                        </ul>
+                        <a href="https://www.roblox.com/games/81589348183474/Until-the-Rails-Run" class="btn project-btn rblx" target="_blank" rel="noopener" aria-label="Play Until the Rails Run on Roblox (opens in a new tab)">▶ Play on Roblox</a>
+                    </div>
+                </article>
 
-                <div class="project" data-status="planned">
-                    <span class="project-emoji" aria-hidden="true">🎧</span>
-                    <h3>Music</h3>
-                    <p>Making my own beats. Coming soon!</p>
-                    <span class="tag">Planned</span>
-                </div>
+                <!-- Trigger Visualizer Plus (Geometry Dash mod)
+                     To update progress: change data-progress (0-100) and tick items in the checklist.
+                     Checklist items: class="done", "doing" or "todo" -->
+                <article class="project featured mod-card" data-status="progress">
+                    <div class="project-cover shots">
+                        <button class="shot" type="button"
+                                data-full="imgs/projects/GeometryProject3-web.jpg"
+                                data-caption="Hover over any trigger to see what it does, plus warnings when something's set up wrong">
+                            <img src="imgs/projects/GeometryProject3-web.jpg" alt="Trigger Visualizer Plus showing an info box for a Move trigger, with its settings and two warnings explaining how to fix them" loading="lazy" style="object-position: 70% 40%">
+                        </button>
+                        <div class="thumbs">
+                            <button class="shot thumb" type="button"
+                                    data-full="imgs/projects/GeometryProject2-web.jpg"
+                                    data-caption="Lines show exactly which objects each trigger affects">
+                                <img src="imgs/projects/GeometryProject2-web.jpg" alt="A busy level in the editor with lines connecting triggers to the objects they move" loading="lazy">
+                            </button>
+                            <button class="shot thumb" type="button"
+                                    data-full="imgs/projects/GeometryProject1-web.jpg"
+                                    data-caption="Every trigger clearly labelled with its own icon">
+                                <img src="imgs/projects/GeometryProject1-web.jpg" alt="The trigger menu with every trigger labelled and given an icon" loading="lazy">
+                            </button>
+                        </div>
+                        <span class="shot-count" aria-hidden="true">🔍 3 screenshots</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-head">
+                            <div class="mod-title">
+                                <img src="imgs/projects/trigger-visualizer-plus.png" alt="" class="mod-icon">
+                                <div>
+                                    <h3>Trigger Visualizer Plus</h3>
+                                    <span class="version">v1.0.0 [BETA] · Geometry Dash mod</span>
+                                    <span class="beta-badge">BETA</span>
+                                </div>
+                            </div>
+                            <span class="tag">In progress</span>
+                        </div>
+                        <p>My biggest mod so far! Triggers are one of the hardest parts of the Geometry Dash editor, so this makes them easier to learn. You can see what every trigger does, which objects it affects, and get warnings and tips when something's set up wrong.</p>
+
+                        <div class="progress" data-progress="90">
+                            <div class="progress-label">
+                                <span>Progress</span>
+                                <span class="progress-number">0%</span>
+                            </div>
+                            <div class="progress-track" role="progressbar" aria-label="Trigger Visualizer Plus progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90">
+                                <div class="progress-fill"></div>
+                            </div>
+                        </div>
+
+                        <ul class="checklist">
+                            <li class="done">Clear labels and icons for every trigger</li>
+                            <li class="done">Lines showing what each trigger affects</li>
+                            <li class="done">Info panels with easing graphs</li>
+                            <li class="done">Hover info with warnings and tips</li>
+                            <li class="doing">Final testing and bug fixes</li>
+                            <li class="todo">Public release</li>
+                        </ul>
+
+                        <ul class="tools" aria-label="Made with">
+                            <li>Geometry Dash</li>
+                            <li>Geode</li>
+                            <li>C++</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Beats -->
+                <article class="project" data-status="progress">
+                    <div class="project-cover cover-beats" aria-hidden="true">
+                        <span class="cover-emoji">🎹</span>
+                        <span class="cover-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-head">
+                            <h3>Making beats</h3>
+                            <span class="tag">In progress</span>
+                        </div>
+                        <p>I make my own beats in FL Studio. One day I want my own tracks playing in the music player on this site.</p>
+                        <ul class="tools" aria-label="Made with">
+                            <li>FL Studio</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Mods -->
+                <article class="project" data-status="progress">
+                    <div class="project-cover cover-mods" aria-hidden="true">
+                        <span class="cover-emoji">🛠️</span>
+                        <span class="cover-mini">🎈 🔷 🃏</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-head">
+                            <h3>Game mods</h3>
+                            <span class="tag">In progress</span>
+                        </div>
+                        <p>Modding games I love: adding my own stuff and changing how they play. My biggest one, Trigger Visualizer Plus, is above!</p>
+                        <ul class="tools" aria-label="Games">
+                            <li>Bloons</li>
+                            <li>Geometry Dash</li>
+                            <li>Balatro</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Web games -->
+                <article class="project" data-status="planned">
+                    <div class="project-cover cover-web" aria-hidden="true">
+                        <span class="cover-emoji">🕹️</span>
+                        <span class="cover-code">&lt;/&gt;</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-head">
+                            <h3>Web games</h3>
+                            <span class="tag">Planned</span>
+                        </div>
+                        <p>Small games you can play right in your browser, made with the same code as this site.</p>
+                        <ul class="tools" aria-label="Made with">
+                            <li>HTML</li>
+                            <li>CSS</li>
+                            <li>JavaScript</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- YouTube -->
+                <article class="project" data-status="planned">
+                    <div class="project-cover cover-yt" aria-hidden="true">
+                        <span class="cover-emoji">🎬</span>
+                        <span class="cover-play">▶</span>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-head">
+                            <h3>More YouTube videos</h3>
+                            <span class="tag">Planned</span>
+                        </div>
+                        <p>More gaming videos are on the way. Subscribe so you don't miss them!</p>
+                        <ul class="tools" aria-label="Topics">
+                            <li>Gaming</li>
+                        </ul>
+                        <a href="https://youtube.com/@RealAcedRoblox" class="btn project-btn yt" target="_blank" rel="noopener" aria-label="My YouTube channel (opens in a new tab)">Visit channel</a>
+                    </div>
+                </article>
+
             </div>
         </section>
 
@@ -191,6 +341,31 @@
             </div>
         </section>
 
+        <!-- CONTACT
+             Your email is NOT written here, so spam bots can't find it.
+             It's stored backwards in data-u (before the @) and data-d (after the @),
+             and only put together when someone clicks "Show my email".
+             To change it, type the new parts backwards: "abc@gmail.com" -> data-u="cba" data-d="moc.liamg" -->
+        <section class="contact panel" aria-labelledby="contact-title">
+            <h2 id="contact-title">Contact</h2>
+            <p class="contact-text">✉️ Inquiries, collabs, or need support with one of my mods? Email me!</p>
+
+            <div class="contact-box" data-u="liameretsubgnirc" data-d="moc.liamg">
+                <button class="btn email reveal-email" type="button">✉️ Show my email</button>
+
+                <div class="email-revealed" hidden>
+                    <span class="email-address"></span>
+                    <div class="email-actions">
+                        <a class="btn email email-open" href="#">Open in email app</a>
+                        <button class="btn email-copy" type="button">Copy</button>
+                    </div>
+                </div>
+                <noscript><p>Turn on JavaScript to see my email.</p></noscript>
+            </div>
+
+            <p class="contact-note">🤖 Hidden from spam bots. Humans only!</p>
+        </section>
+
         <div class="dancer">
             <img src="imgs/Gir_dance.gif" alt="GIR dancing" class="dance-gif">
         </div>
@@ -240,6 +415,17 @@
         </div>
     </div>
     <audio class="mp-audio" preload="none"></audio>
+
+    <!-- Screenshot viewer (opens when you click a project screenshot) -->
+    <dialog class="lightbox" aria-label="Screenshot viewer">
+        <button class="lb-btn lb-close" type="button" aria-label="Close">✕</button>
+        <button class="lb-btn lb-prev" type="button" aria-label="Previous screenshot">‹</button>
+        <figure class="lb-figure">
+            <img class="lb-img" src="" alt="">
+            <figcaption class="lb-caption"></figcaption>
+        </figure>
+        <button class="lb-btn lb-next" type="button" aria-label="Next screenshot">›</button>
+    </dialog>
 
     <!-- Pop-up messages (easter eggs, copy, etc.) -->
     <div class="toast" role="status" aria-live="polite"></div>
