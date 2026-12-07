@@ -89,6 +89,7 @@
     <!-- Quick navigation bar (top of the screen) -->
     <nav class="quick-nav glass" aria-label="Sections">
         <a href="#about" data-section="about">👋 <span>About</span></a>
+        <a href="#updates" data-section="updates">🆕 <span>Updates</span></a>
         <a href="#projects" data-section="projects">🚀 <span>Projects</span></a>
         <a href="#socials" data-section="socials">💬 <span>Socials</span></a>
         <a href="#games" data-section="games">🎮 <span>Games</span></a>
@@ -111,7 +112,7 @@
         </div>
 
         <header class="header">
-            <img src="imgs/icon.jpg" alt="Ace's profile picture" class="avatar">
+            <img src="imgs/icon-sm.jpg" alt="Ace's profile picture" class="avatar" width="96" height="96">
             <h1>Hey, I'm Ace 👋</h1>
 
             <!-- The words in data-words take turns being typed out. Separate them with | -->
@@ -162,6 +163,33 @@
             <p class="now">🛠️ Finishing this website and getting it on its own domain.</p>
         </section>
 
+        <!-- WHAT'S NEW
+             Add new updates at the TOP of the list. Copy one <li> block and change the date and text.
+             datetime="YYYY-MM-DD" is the date in number form (helps Google), the text after it is what people see.
+             Only the newest 4 show at first; older ones appear when someone clicks "Show older updates". -->
+        <section class="panel updates" id="updates" aria-labelledby="updates-title">
+            <h2 id="updates-title">What's new</h2>
+            <ol class="update-list">
+                <li>
+                    <time datetime="2026-12-06">Dec 6, 2026</time>
+                    <p>🎉 The site is officially live at <strong>realaced.com</strong>!</p>
+                </li>
+                <li>
+                    <time datetime="2026-12-06">Dec 6, 2026</time>
+                    <p>🟢 Added a live status. The dot at the top shows what I'm doing right now, straight from Discord.</p>
+                </li>
+                <li>
+                    <time datetime="2026-12-06">Dec 6, 2026</time>
+                    <p>⚡ Trigger Visualizer Plus hit 90%. Version 1.0.0 is almost ready!</p>
+                </li>
+                <li>
+                    <time datetime="2026-12-05">Dec 5, 2026</time>
+                    <p>🎄 Added holiday themes, a music player and 6 hidden secrets. Can you find them all?</p>
+                </li>
+            </ol>
+            <button class="show-older" type="button" hidden aria-expanded="false">Show older updates</button>
+        </section>
+
         <!-- PROJECTS
              To add a project, copy one <article class="project"> block.
              data-status: "progress", "done" or "planned"
@@ -210,12 +238,12 @@
                             <button class="shot thumb" type="button"
                                     data-full="imgs/projects/GeometryProject2-web.jpg"
                                     data-caption="Lines show exactly which objects each trigger affects">
-                                <img src="imgs/projects/GeometryProject2-web.jpg" alt="A busy level in the editor with lines connecting triggers to the objects they move" loading="lazy">
+                                <img src="imgs/projects/GeometryProject2-thumb.jpg" alt="A busy level in the editor with lines connecting triggers to the objects they move" loading="lazy">
                             </button>
                             <button class="shot thumb" type="button"
                                     data-full="imgs/projects/GeometryProject1-web.jpg"
                                     data-caption="Every trigger clearly labelled with its own icon">
-                                <img src="imgs/projects/GeometryProject1-web.jpg" alt="The trigger menu with every trigger labelled and given an icon" loading="lazy">
+                                <img src="imgs/projects/GeometryProject1-thumb.jpg" alt="The trigger menu with every trigger labelled and given an icon" loading="lazy">
                             </button>
                         </div>
                         <span class="shot-count" aria-hidden="true">🔍 3 screenshots</span>
@@ -223,7 +251,7 @@
                     <div class="project-body">
                         <div class="project-head">
                             <div class="mod-title">
-                                <img src="imgs/projects/trigger-visualizer-plus.png" alt="" class="mod-icon">
+                                <img src="imgs/projects/trigger-visualizer-plus-sm.png" alt="" class="mod-icon" width="52" height="52" loading="lazy">
                                 <div>
                                     <h3>Trigger Visualizer Plus</h3>
                                     <span class="version">v1.0.0 [BETA] · Geometry Dash mod</span>
@@ -358,7 +386,7 @@
 
                 <!-- Brawl Stars -->
                 <div class="game">
-                    <img src="imgs/bs.png" alt="" class="game-icon">
+                    <img src="imgs/bs.png" alt="" class="game-icon" width="72" height="72" loading="lazy">
                     <div class="game-info">
                         <span class="game-name">Brawl Stars</span>
                         <span class="game-code">#GRYRGJCLV</span>
@@ -371,7 +399,7 @@
 
                 <!-- Roblox -->
                 <div class="game">
-                    <img src="imgs/rblx.png" alt="" class="game-icon">
+                    <img src="imgs/rblx-sm.png" alt="" class="game-icon" width="72" height="72" loading="lazy">
                     <div class="game-info">
                         <span class="game-name">Roblox</span>
                         <span class="game-code">RealAced1337</span>
@@ -384,7 +412,7 @@
 
                 <!-- Epic Games -->
                 <div class="game">
-                    <img src="imgs/epic.png" alt="" class="game-icon">
+                    <img src="imgs/epic-sm.png" alt="" class="game-icon" width="72" height="72" loading="lazy">
                     <div class="game-info">
                         <span class="game-name">Epic Games</span>
                         <span class="game-code">LegendaryAced</span>
@@ -396,7 +424,7 @@
 
                 <!-- Steam -->
                 <div class="game">
-                    <img src="imgs/steam.jpg" alt="" class="game-icon">
+                    <img src="imgs/steam-sm.jpg" alt="" class="game-icon" width="72" height="72" loading="lazy">
                     <div class="game-info">
                         <span class="game-name">Steam</span>
                         <span class="game-code">AcedUpSteemer</span>
@@ -409,7 +437,7 @@
 
                 <!-- Discord -->
                 <div class="game">
-                    <img src="imgs/discord.jpg" alt="" class="game-icon">
+                    <img src="imgs/discord-sm.jpg" alt="" class="game-icon" width="72" height="72" loading="lazy">
                     <div class="game-info">
                         <span class="game-name">Discord</span>
                         <span class="game-code">realaced</span>
@@ -431,7 +459,7 @@
             <h2 id="contact-title">Contact</h2>
             <p class="contact-text">✉️ Inquiries, collabs, or need support with one of my mods? Email me!</p>
 
-            <div class="contact-box" data-u="liameretsubgnirc" data-d="moc.liamg">
+            <div class="contact-box" data-u="eca" data-d="moc.decalaer">
                 <button class="btn email reveal-email" type="button">✉️ Show my email</button>
 
                 <div class="email-revealed" hidden>

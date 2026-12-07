@@ -452,8 +452,9 @@ body.scrolling .card {
     animation-play-state: running, paused;
 }
 
+/* Slides up but stays visible, so phones count the page as loaded straight away */
 @keyframes card-in {
-    from { opacity: 0; transform: translateY(30px) scale(0.94); }
+    from { transform: translateY(24px) scale(0.97); }
 }
 
 @keyframes card-float {
@@ -466,6 +467,13 @@ body.scrolling .card {
     animation: rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* The top of the card shows straight away (no fade-in) */
+.card > .theme-banner,
+.card > .top-bar,
+.card > .header {
+    animation: none;
+}
+
 .card > :nth-child(3) { animation-delay: 0.15s; }
 .card > :nth-child(4) { animation-delay: 0.25s; }
 .card > :nth-child(5) { animation-delay: 0.35s; }
@@ -475,8 +483,9 @@ body.scrolling .card {
 .card > :nth-child(9) { animation-delay: 0.75s; }
 .card > :nth-child(10) { animation-delay: 0.85s; }
 
+/* Slide up without starting invisible, so text counts as "shown" straight away */
 @keyframes rise-in {
-    from { opacity: 0; transform: translateY(18px); }
+    from { transform: translateY(18px); }
 }
 
 .top-bar {
@@ -736,6 +745,95 @@ h3 {
 
 .now {
     margin: 0;
+}
+
+/* What's new */
+.update-list {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 22px;
+    list-style: none;
+    text-align: left;
+}
+
+/* The line down the left side, like a timeline */
+.update-list::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+}
+
+.update-list li {
+    position: relative;
+    padding: 0 0 14px;
+}
+
+.update-list li:last-child {
+    padding-bottom: 0;
+}
+
+/* Dot on the timeline for each update */
+.update-list li::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: -21px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--chip);
+    box-shadow: 0 0 0 3px var(--glass-strong);
+}
+
+/* The newest one glows */
+.update-list li:first-child::before {
+    animation: status-blink 2s ease-in-out infinite;
+    box-shadow: 0 0 0 3px var(--glass-strong), 0 0 10px var(--accent);
+}
+
+.update-list li[hidden] {
+    display: none;
+}
+
+.update-list time {
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--h2);
+}
+
+.update-list p {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.show-older {
+    margin-top: 12px;
+    padding: 6px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-strong);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.show-older:hover {
+    transform: translateY(-2px);
+}
+
+.show-older[hidden] {
+    display: none;
 }
 
 /* Projects */
@@ -2112,6 +2210,12 @@ body.theme-stpatricks {
     .card {
         padding: 18px 14px;
         border-radius: 22px;
+    }
+
+    /* Lighter blur on phones: looks almost the same, much less work for the phone */
+    .glass {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
     }
 
     .header h1 {

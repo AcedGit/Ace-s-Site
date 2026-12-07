@@ -138,7 +138,11 @@ const sounds = {
     pop: new Audio("sfx/decoPop.mp3"),
     secret: new Audio("sfx/SecretFound.mp3")
 };
-Object.values(sounds).forEach((s) => (s.preload = "auto"));
+// Don't download the sounds until the visitor first clicks or taps something
+Object.values(sounds).forEach((s) => (s.preload = "none"));
+window.addEventListener("pointerdown", () => {
+    if (store.get("ace-sfx", "on") === "on") Object.values(sounds).forEach((s) => s.load());
+}, { once: true });
 
 function playSound(name, volume = 0.5, varyPitch = false) {
     if (store.get("ace-sfx", "on") !== "on") return;
@@ -433,11 +437,16 @@ function placeDeco(deco, slot, perSide) {
     deco.style.left = random(15, 65) + "%";
 }
 
+let sideList = [];
+const sidesFit = () => window.innerWidth > 960;   // the sides are hidden on smaller screens
+
 function buildSides(list) {
+    sideList = list;
     const left = $(".side-left");
     const right = $(".side-right");
     left.innerHTML = "";
     right.innerHTML = "";
+    if (!sidesFit()) return;            // no point making decorations nobody can see
     const perSide = Math.ceil(list.length / 2);
 
     list.forEach((emoji, i) => {
@@ -460,6 +469,16 @@ function buildSides(list) {
         (i < perSide ? left : right).appendChild(deco);
     });
 }
+
+// Build them if the window gets wide enough later
+let sidesWereShown = sidesFit();
+window.addEventListener("resize", () => {
+    const fits = sidesFit();
+    if (fits !== sidesWereShown) {
+        sidesWereShown = fits;
+        buildSides(sideList);
+    }
+});
 
 function popDeco(deco, slot, perSide) {
     if (deco.classList.contains("popped")) return;
@@ -1110,6 +1129,25 @@ toTop.addEventListener("click", (event) => {
 
 
 /* =====================================================
+   WHAT'S NEW: only show the newest 4 until "Show older updates" is clicked
+   ===================================================== */
+const updateItems = [...$$(".update-list li")];
+const showOlder = $(".show-older");
+const SHOW_FIRST = 4;
+
+if (updateItems.length > SHOW_FIRST) {
+    updateItems.slice(SHOW_FIRST).forEach((li) => (li.hidden = true));
+    showOlder.hidden = false;
+    showOlder.addEventListener("click", () => {
+        const opening = showOlder.getAttribute("aria-expanded") === "false";
+        updateItems.slice(SHOW_FIRST).forEach((li) => (li.hidden = !opening));
+        showOlder.setAttribute("aria-expanded", String(opening));
+        showOlder.textContent = opening ? "Show fewer" : "Show older updates";
+    });
+}
+
+
+/* =====================================================
    TYPING TAGLINE
    Types and deletes each word in data-words, one after another.
    ===================================================== */
@@ -1203,7 +1241,8 @@ function applyTheme() {
             $(".lights").appendChild(bulb);
         }
 
-        if (!reducedMotion) {
+        if (!reducedMotion) (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => {
+            if (!body.classList.contains("theme-" + name)) return;   // theme changed in the meantime
             const count = lowPower ? Math.round(theme.count / 2) : theme.count;
             for (let i = 0; i < count; i++) {
                 const piece = document.createElement("span");
@@ -1220,14 +1259,16 @@ function applyTheme() {
                 piece.style.animationDelay = -random(0, duration) + "s";
                 body.appendChild(piece);
             }
-        }
+        });
     } else {
         if (palette !== "pastel") body.classList.add("palette-" + palette);
         $(".theme-banner").textContent = "";
         $("#favicon").href = "imgs/icon.jpg";
     }
 
-    buildSides(theme ? theme.sides : normalSides);
+    // Decorations aren't urgent: build them once the page has finished its first paint
+    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+    later(() => buildSides(theme ? theme.sides : normalSides));
     setPlaylist(theme ? theme.music : normalMusic);
     updateChips();
 }
