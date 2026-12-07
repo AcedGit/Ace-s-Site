@@ -89,7 +89,9 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
 const body = document.body;
 
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Turned on by the device's "reduce motion" setting, or by Animations: Off in the 🎨 menu
+const deviceReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let reducedMotion = deviceReducedMotion;
 const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 // Go easier on phones and slower computers
@@ -447,6 +449,7 @@ function buildSides(list) {
     left.innerHTML = "";
     right.innerHTML = "";
     if (!sidesFit()) return;            // no point making decorations nobody can see
+    if (settings.decos === "off") return;
     const perSide = Math.ceil(list.length / 2);
 
     list.forEach((emoji, i) => {
@@ -531,7 +534,7 @@ if (hasMouse && !reducedMotion) {
 
         // Sparkle trail (skipped on slower computers)
         const now = performance.now();
-        if (!lowPower && now - lastTrail > 35) {
+        if (!lowPower && settings.cursor === "all" && settings.motion !== "minimal" && now - lastTrail > 35) {
             lastTrail = now;
             const dot = document.createElement("span");
             dot.className = "trail";
@@ -1059,7 +1062,9 @@ if (discordId) {
    QUICK NAVIGATION
    Highlights the section you're looking at and slides the pill to it.
    ===================================================== */
-const navLinks = [...$$(".quick-nav a")];
+// Only links to sections on this page (not the Arcade link)
+const navLinks = [...$$(".quick-nav a[data-section]")];
+const progressBar = $(".scroll-progress");
 const navPill = $(".nav-pill");
 const toTop = $(".to-top");
 
@@ -1100,6 +1105,10 @@ function updateNav() {
         currentSection = found;
         movePill(found);
     }
+
+    // Progress bar at the top
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.transform = "scaleX(" + (scrollable > 0 ? window.scrollY / scrollable : 0) + ")";
 
     const scrolled = window.scrollY > 300;
     toTop.hidden = !scrolled;
@@ -1191,6 +1200,168 @@ if (!reducedMotion && typerWords.length > 1) {
 
 
 /* =====================================================
+   WHAT'S NEW EXTRAS: category labels, "Last updated", project links
+   ===================================================== */
+const updateLabels = {
+    launch: "Launch",
+    feature: "New feature",
+    game: "Game dev",
+    mod: "Modding",
+    music: "Music",
+    video: "Video"
+};
+
+updateItems.forEach((li) => {
+    const tag = li.querySelector(".update-tag");
+    if (tag) tag.textContent = updateLabels[li.dataset.type] || "";
+});
+
+// "Last updated today / yesterday / 3 days ago", from the newest update's date
+const newestTime = $(".update-list time");
+if (newestTime) {
+    const [y, m, d] = newestTime.getAttribute("datetime").split("-").map(Number);
+    const then = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((today - then) / 86400000);
+    let text = "Last updated ";
+    if (days <= 0) text += "today";
+    else if (days === 1) text += "yesterday";
+    else if (days < 30) text += days + " days ago";
+    else text += then.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+    $(".last-updated").textContent = "🕒 " + text;
+}
+
+// Links to a project make it glow for a moment when you land on it
+$$('a[href^="#project-"]').forEach((link) => {
+    link.addEventListener("click", () => {
+        const target = document.querySelector(link.getAttribute("href"));
+        if (!target) return;
+        // Make sure the filter isn't hiding it
+        if (target.classList.contains("filtered-out")) setFilter("all");
+        target.classList.remove("highlight");
+        void target.offsetWidth;
+        target.classList.add("highlight");
+    });
+});
+
+
+/* =====================================================
+   PROJECT FILTERS
+   ===================================================== */
+const filterButtons = [...$$(".filter")];
+const projectCards = [...$$(".project")];
+
+// Show how many projects are in each category
+filterButtons.forEach((button) => {
+    const kind = button.dataset.filter;
+    const count = kind === "all" ? projectCards.length : projectCards.filter((p) => p.dataset.category === kind).length;
+    const number = document.createElement("span");
+    number.className = "count";
+    number.textContent = " " + count;
+    button.appendChild(number);
+    if (count === 0) button.hidden = true;
+});
+
+function setFilter(kind) {
+    filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === kind)));
+    projectCards.forEach((card) => {
+        const show = kind === "all" || card.dataset.category === kind;
+        const wasHidden = card.classList.contains("filtered-out");
+        card.classList.toggle("filtered-out", !show);
+        if (show && wasHidden && !reducedMotion) {
+            card.classList.remove("filter-in");
+            void card.offsetWidth;
+            card.classList.add("filter-in");
+        }
+    });
+}
+
+filterButtons.forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.filter)));
+
+
+/* =====================================================
+   KEYBOARD SHORTCUTS (press ? to see them)
+   ===================================================== */
+const shortcutsBox = $(".shortcuts");
+
+function openShortcuts() {
+    if (typeof shortcutsBox.showModal === "function" && !shortcutsBox.open) shortcutsBox.showModal();
+}
+
+$(".close-shortcuts").addEventListener("click", () => shortcutsBox.close());
+shortcutsBox.addEventListener("click", (event) => {
+    if (event.target === shortcutsBox) shortcutsBox.close();
+});
+$(".show-shortcuts").addEventListener("click", () => {
+    setPanel(false);
+    openShortcuts();
+});
+
+document.addEventListener("keydown", (event) => {
+    // Don't steal keys while someone is typing, using a slider, or holding Ctrl/Cmd/Alt
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.matches("input, textarea, select, [contenteditable]")) return;
+    if (lightbox.open) return;   // the screenshot viewer has its own arrow keys
+
+    switch (event.key.toLowerCase()) {
+        case "k":
+            playBtn.click();
+            break;
+        case "n":
+            $(".mp-next").click();
+            break;
+        case "p":
+            $(".mp-prev").click();
+            break;
+        case "m":
+            muteBtn.click();
+            break;
+        case "s":
+            setPanel(themePanel.hidden);
+            if (!themePanel.hidden) themePanel.querySelector(".chip").focus();
+            break;
+        case "g":
+            window.location.href = "arcade.html";
+            break;
+        case "?":
+            openShortcuts();
+            break;
+        default:
+            return;
+    }
+});
+
+
+/* =====================================================
+   PAGE SETTINGS (animations, cursor, decorations, layout)
+   ===================================================== */
+const settings = {};
+
+function loadSettings() {
+    settings.motion = store.get("ace-motion", "full");
+    settings.cursor = store.get("ace-cursor", "all");
+    settings.decos = store.get("ace-decos", "on");
+    settings.layout = store.get("ace-layout", "normal");
+}
+
+function applySettings() {
+    loadSettings();
+    reducedMotion = deviceReducedMotion || settings.motion === "minimal";
+    body.classList.toggle("motion-reduced", settings.motion === "reduced");
+    body.classList.toggle("motion-minimal", settings.motion === "minimal");
+    body.classList.toggle("cursor-off", settings.cursor === "off" || settings.motion === "minimal");
+    body.classList.toggle("no-decos", settings.decos === "off");
+    body.classList.toggle("compact", settings.layout === "compact");
+    // GIR stops dancing when animations are off
+    if (reducedMotion) gir.pause();
+    else gir.play().catch(() => {});
+}
+
+applySettings();
+
+
+/* =====================================================
    THEMES + THEME PICKER
    ===================================================== */
 
@@ -1241,9 +1412,10 @@ function applyTheme() {
             $(".lights").appendChild(bulb);
         }
 
-        if (!reducedMotion) (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => {
+        if (!reducedMotion && settings.decos !== "off") (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => {
             if (!body.classList.contains("theme-" + name)) return;   // theme changed in the meantime
-            const count = lowPower ? Math.round(theme.count / 2) : theme.count;
+            const fewer = lowPower || settings.motion === "reduced";
+            const count = fewer ? Math.round(theme.count / 2) : theme.count;
             for (let i = 0; i < count; i++) {
                 const piece = document.createElement("span");
                 const opacity = random(0.4, 1);
@@ -1277,13 +1449,22 @@ function applyTheme() {
 const themeToggle = $(".theme-toggle");
 const themePanel = $(".theme-panel");
 
+// Every option in the 🎨 menu and what it starts as
+const settingDefaults = {
+    holiday: "auto",
+    palette: "pastel",
+    sfx: "on",
+    motion: "full",
+    cursor: "all",
+    decos: "on",
+    layout: "normal"
+};
+
 function updateChips() {
-    const holiday = store.get("ace-holiday", "auto");
-    const palette = store.get("ace-palette", "pastel");
-    $$('[data-group="holiday"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === holiday)));
-    $$('[data-group="palette"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === palette)));
-    const sfx = store.get("ace-sfx", "on");
-    $$('[data-group="sfx"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === sfx)));
+    Object.keys(settingDefaults).forEach((group) => {
+        const value = store.get("ace-" + group, settingDefaults[group]);
+        $$('[data-group="' + group + '"] .chip').forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.value === value)));
+    });
 }
 
 function setPanel(open) {
@@ -1317,6 +1498,15 @@ $$(".chip-group").forEach((group) => {
             return;
         }
 
+        // Page settings: change the page, then rebuild decorations to match
+        if (["motion", "cursor", "decos", "layout"].includes(group.dataset.group)) {
+            store.set("ace-" + group.dataset.group, chip.dataset.value);
+            applySettings();
+            updateChips();
+            if (group.dataset.group === "motion" || group.dataset.group === "decos") applyTheme();
+            return;
+        }
+
         // A ?theme= in the address would override the menu, so remove it
         if (window.location.search.includes("theme=")) {
             history.replaceState(null, "", window.location.pathname);
@@ -1334,3 +1524,11 @@ $$(".chip-group").forEach((group) => {
 });
 
 applyTheme();
+
+// Reset every setting in the 🎨 menu back to how it started
+$(".reset-settings").addEventListener("click", () => {
+    Object.keys(settingDefaults).forEach((group) => store.set("ace-" + group, settingDefaults[group]));
+    applySettings();
+    applyTheme();
+    toast("↺ Settings reset");
+});

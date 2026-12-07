@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ace's Arcade · Play Snake, Brick Breaker &amp; 2048 · RealAced</title>
+    <meta name="description" content="Play Snake, Brick Breaker and 2048 for free in your browser on Ace's Arcade. Made by Ace (RealAced). Can you beat your high score?">
+    <meta name="theme-color" content="#d9a8ff">
+    <link rel="canonical" href="https://realaced.com/arcade.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RealAced">
+    <meta property="og:url" content="https://realaced.com/arcade.html">
+    <meta property="og:title" content="Ace's Arcade · Snake, Brick Breaker & 2048">
+    <meta property="og:description" content="Free mini games made by Ace. Can you beat your high score?">
+    <meta property="og:image" content="https://realaced.com/imgs/social-preview.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" href="imgs/icon.jpg" id="favicon">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="arcade.css">
+</head>
+<body class="arcade-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <main class="card glass arcade" id="main">
+        <div class="lights" aria-hidden="true"></div>
+
+        <header class="header arcade-header">
+            <a href="index.html" class="back-link">← Back to RealAced</a>
+            <h1>🕹️ Ace's Arcade</h1>
+            <p class="intro">Little games I made for the site. Pick one and try to beat your high score!</p>
+        </header>
+
+        <!-- Game picker -->
+        <section class="game-picker" aria-label="Choose a game">
+            <button class="pick" type="button" data-game="snake">
+                <span class="pick-emoji" aria-hidden="true">🐍</span>
+                <span class="pick-name">Snake</span>
+                <span class="pick-desc">Eat, grow, don't bite yourself</span>
+                <span class="pick-best">Best: <b data-best="snake">0</b></span>
+            </button>
+            <button class="pick" type="button" data-game="bricks">
+                <span class="pick-emoji" aria-hidden="true">🧱</span>
+                <span class="pick-name">Brick Breaker</span>
+                <span class="pick-desc">Smash every brick</span>
+                <span class="pick-best">Best: <b data-best="bricks">0</b></span>
+            </button>
+            <button class="pick" type="button" data-game="2048">
+                <span class="pick-emoji" aria-hidden="true">🔢</span>
+                <span class="pick-name">2048</span>
+                <span class="pick-desc">Merge tiles to reach 2048</span>
+                <span class="pick-best">Best: <b data-best="2048">0</b></span>
+            </button>
+        </section>
+
+        <!-- Where the chosen game is played -->
+        <section class="game-area panel" aria-live="polite" hidden>
+            <div class="game-top">
+                <h2 class="game-title">Snake</h2>
+                <div class="scores">
+                    <span class="score-box">Score <b class="score">0</b></span>
+                    <span class="score-box">Best <b class="best">0</b></span>
+                </div>
+            </div>
+
+            <div class="stage">
+                <canvas class="board" width="420" height="420" aria-label="Game board"></canvas>
+                <div class="grid-2048" hidden aria-label="2048 board"></div>
+                <div class="overlay">
+                    <p class="overlay-title">Snake</p>
+                    <p class="overlay-text">Press Start</p>
+                    <button class="btn overlay-btn" type="button">▶ Start</button>
+                </div>
+            </div>
+
+            <!-- Touch controls (phones/tablets) -->
+            <div class="dpad" aria-hidden="true">
+                <button type="button" data-dir="up">▲</button>
+                <button type="button" data-dir="left">◀</button>
+                <button type="button" data-dir="down">▼</button>
+                <button type="button" data-dir="right">▶</button>
+            </div>
+
+            <div class="game-buttons">
+                <button class="btn pause-btn" type="button">⏸ Pause</button>
+                <button class="btn restart-btn" type="button">↺ Restart</button>
+            </div>
+
+            <p class="how-to"></p>
+        </section>
+
+        <footer>
+            <p class="secret-hint">High scores are saved in your browser. 🏆</p>
+        </footer>
+    </main>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+
+    <script src="arcade.js"></script>
+
+    <!-- Visitor stats -->
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "361b380cc4cc496c958add5f5bd076da"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

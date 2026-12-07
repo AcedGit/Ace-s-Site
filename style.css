@@ -381,6 +381,12 @@ body.scrolled .quick-nav {
     color: #ffffff;
 }
 
+/* The Arcade link goes to another page, so it gets an outline instead */
+.quick-nav a.nav-arcade {
+    margin-left: 4px;
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+
 /* The coloured pill that slides to the section you're looking at */
 .nav-pill {
     position: absolute;
@@ -428,6 +434,209 @@ section {
 
 .to-top[hidden] {
     display: none;
+}
+
+/* Thin bar at the very top showing how far down the page you are */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: 100%;
+    height: 4px;
+    background: var(--chip);
+    transform-origin: left;
+    transform: scaleX(0);
+    pointer-events: none;
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Settings panel gets a bit taller, so let it scroll */
+.theme-panel {
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+}
+
+.panel-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.panel-btn {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.5);
+    color: #3b1d5a;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.panel-btn:hover {
+    background: rgba(255, 255, 255, 0.85);
+}
+
+/* ===== Settings that change the whole page ===== */
+
+/* Animations: Reduced = no floating/drifting, Off = no animation at all */
+body.motion-reduced .card,
+body.motion-reduced .game,
+body.motion-reduced .game-icon,
+body.motion-reduced .avatar,
+body.motion-reduced .mod-icon,
+body.motion-reduced .deco,
+body.motion-reduced::before,
+body.motion-reduced::after {
+    animation: none !important;
+}
+
+body.motion-minimal *,
+body.motion-minimal *::before,
+body.motion-minimal *::after,
+body.motion-minimal::before,
+body.motion-minimal::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+}
+
+body.motion-minimal .particle,
+body.motion-minimal .trail,
+body.motion-minimal .cursor-glow,
+body.motion-minimal .ripple,
+body.motion-minimal .confetti,
+body.motion-minimal .burst {
+    display: none !important;
+}
+
+/* Cursor effects */
+body.cursor-off .cursor-glow {
+    display: none;
+}
+
+/* Floating decorations off */
+body.no-decos .side,
+body.no-decos .particle {
+    display: none !important;
+}
+
+/* Compact mode: tighter spacing, smaller covers */
+body.compact .card {
+    padding: 16px;
+}
+
+body.compact section,
+body.compact .header {
+    margin-bottom: 14px;
+}
+
+body.compact .header {
+    padding: 14px;
+}
+
+body.compact .avatar {
+    width: 64px;
+    height: 64px;
+}
+
+body.compact .header h1 {
+    font-size: 1.7rem;
+    margin: 6px 0;
+}
+
+body.compact .intro {
+    display: none;
+}
+
+body.compact .panel,
+body.compact .game {
+    padding: 10px 12px;
+}
+
+body.compact .project-cover {
+    height: 70px;
+}
+
+body.compact .project.featured .project-cover {
+    height: 150px;
+}
+
+body.compact .project-body {
+    padding: 10px 12px;
+}
+
+body.compact .game-icon {
+    width: 48px;
+    height: 48px;
+}
+
+body.compact .dancer {
+    display: none;
+}
+
+/* Keyboard shortcuts pop-up */
+.shortcuts {
+    width: min(92vw, 380px);
+    padding: 20px;
+    border: 2px solid var(--glass-border);
+    border-radius: 22px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--text);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.shortcuts::backdrop {
+    background: rgba(15, 5, 30, 0.5);
+}
+
+.shortcuts[open] {
+    animation: lb-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.shortcuts h2 {
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.shortcuts dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+}
+
+.shortcuts dt {
+    text-align: right;
+}
+
+.shortcuts dd {
+    margin: 0;
+}
+
+kbd {
+    display: inline-block;
+    min-width: 26px;
+    padding: 2px 7px;
+    border: 1px solid var(--glass-border);
+    border-bottom-width: 3px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.75);
+    color: #3b1d5a;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+.shortcuts .panel-btn {
+    width: 100%;
 }
 
 /* =====================================================
@@ -748,10 +957,31 @@ h3 {
 }
 
 /* What's new */
+.updates-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px 12px;
+    margin-bottom: 12px;
+}
+
+.updates-head h2 {
+    margin: 0;
+}
+
+.last-updated {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--glass-strong);
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
 .update-list {
     position: relative;
     margin: 0;
-    padding: 0 0 0 22px;
+    padding: 0 0 0 38px;
     list-style: none;
     text-align: left;
 }
@@ -760,9 +990,9 @@ h3 {
 .update-list::before {
     content: "";
     position: absolute;
-    top: 6px;
-    bottom: 6px;
-    left: 6px;
+    top: 14px;
+    bottom: 14px;
+    left: 13px;
     width: 2px;
     border-radius: 2px;
     background: linear-gradient(to bottom, var(--accent), transparent);
@@ -770,34 +1000,52 @@ h3 {
 
 .update-list li {
     position: relative;
-    padding: 0 0 14px;
+    padding: 0 0 16px;
 }
 
 .update-list li:last-child {
     padding-bottom: 0;
 }
 
-/* Dot on the timeline for each update */
+/* Icon circle on the timeline (picked by data-type) */
 .update-list li::before {
-    content: "";
+    content: "✨";
     position: absolute;
-    top: 5px;
-    left: -21px;
-    width: 12px;
-    height: 12px;
+    top: -2px;
+    left: -38px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 50%;
-    background: var(--chip);
-    box-shadow: 0 0 0 3px var(--glass-strong);
+    background: var(--glass-strong);
+    border: 2px solid var(--accent);
+    font-size: 0.85rem;
+    line-height: 1;
 }
+
+.update-list li[data-type="launch"]::before  { content: "🚀"; }
+.update-list li[data-type="feature"]::before { content: "✨"; }
+.update-list li[data-type="game"]::before    { content: "🎮"; }
+.update-list li[data-type="mod"]::before     { content: "⚡"; }
+.update-list li[data-type="music"]::before   { content: "🎧"; }
+.update-list li[data-type="video"]::before   { content: "🎬"; }
 
 /* The newest one glows */
 .update-list li:first-child::before {
-    animation: status-blink 2s ease-in-out infinite;
-    box-shadow: 0 0 0 3px var(--glass-strong), 0 0 10px var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow), 0 0 12px var(--accent);
 }
 
 .update-list li[hidden] {
     display: none;
+}
+
+.update-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
 .update-list time {
@@ -808,10 +1056,71 @@ h3 {
     color: var(--h2);
 }
 
+.update-tag {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--glass-strong);
+    font-size: 0.68rem;
+    font-weight: bold;
+}
+
+.update-tag:empty {
+    display: none;
+}
+
 .update-list p {
-    margin: 2px 0 0;
+    margin: 3px 0 0;
     font-size: 0.9rem;
     line-height: 1.45;
+}
+
+.update-link,
+.now a {
+    color: var(--h2);
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.update-link:hover,
+.now a:hover {
+    text-decoration: underline;
+}
+
+/* "Read more" for longer announcements */
+.update-more {
+    margin-top: 4px;
+    font-size: 0.85rem;
+}
+
+.update-more summary {
+    display: inline-block;
+    color: var(--h2);
+    font-weight: bold;
+    cursor: pointer;
+    list-style: none;
+}
+
+.update-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.update-more summary::after {
+    content: " ▾";
+    display: inline-block;
+    transition: transform 0.25s;
+}
+
+.update-more[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.update-more p {
+    margin-top: 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--glass);
+    animation: reveal 0.35s ease-out;
 }
 
 .show-older {
@@ -834,6 +1143,69 @@ h3 {
 
 .show-older[hidden] {
     display: none;
+}
+
+/* A project glows briefly when an update link jumps to it */
+.project.highlight {
+    animation: highlight 1.6s ease-out;
+}
+
+@keyframes highlight {
+    0%, 30% { box-shadow: 0 0 0 4px var(--accent), 0 0 30px var(--accent-glow); }
+    100%    { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Project filter buttons */
+.project-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.filter {
+    padding: 6px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, color 0.25s;
+}
+
+.filter:hover {
+    transform: translateY(-2px);
+}
+
+.filter[aria-pressed="true"] {
+    background: var(--chip);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.filter .count {
+    opacity: 0.7;
+    font-weight: normal;
+}
+
+.project.filtered-out {
+    display: none;
+}
+
+.project.filter-in {
+    animation: filter-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes filter-in {
+    from { opacity: 0; transform: scale(0.94); }
+}
+
+.play-btn {
+    background: var(--chip);
 }
 
 /* Projects */

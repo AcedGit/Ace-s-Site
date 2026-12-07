@@ -60,7 +60,7 @@
 
     <!-- Theme picker (top-left corner) -->
     <div class="theme-picker">
-        <button class="theme-toggle" aria-expanded="false" aria-controls="theme-panel" aria-label="Change theme">🎨</button>
+        <button class="theme-toggle" aria-expanded="false" aria-controls="theme-panel" aria-label="Settings and themes">🎨</button>
         <div class="theme-panel glass" id="theme-panel" hidden>
             <p class="panel-title">Holiday theme</p>
             <div class="chip-group" data-group="holiday">
@@ -83,8 +83,37 @@
                 <button class="chip" data-value="on">🔔 On</button>
                 <button class="chip" data-value="off">🔕 Off</button>
             </div>
+            <p class="panel-title">Animations</p>
+            <div class="chip-group" data-group="motion">
+                <button class="chip" data-value="full">🌀 Full</button>
+                <button class="chip" data-value="reduced">🍃 Reduced</button>
+                <button class="chip" data-value="minimal">⏸️ Off</button>
+            </div>
+            <p class="panel-title">Cursor effects</p>
+            <div class="chip-group" data-group="cursor">
+                <button class="chip" data-value="all">✨ Glow + trail</button>
+                <button class="chip" data-value="glow">💡 Glow only</button>
+                <button class="chip" data-value="off">Off</button>
+            </div>
+            <p class="panel-title">Floating decorations</p>
+            <div class="chip-group" data-group="decos">
+                <button class="chip" data-value="on">🎈 On</button>
+                <button class="chip" data-value="off">Off</button>
+            </div>
+            <p class="panel-title">Layout</p>
+            <div class="chip-group" data-group="layout">
+                <button class="chip" data-value="normal">Normal</button>
+                <button class="chip" data-value="compact">📐 Compact</button>
+            </div>
+            <div class="panel-row">
+                <button class="panel-btn show-shortcuts" type="button">⌨️ Keyboard shortcuts</button>
+                <button class="panel-btn reset-settings" type="button">↺ Reset</button>
+            </div>
         </div>
     </div>
+
+    <!-- Shows how far down the page you've scrolled -->
+    <div class="scroll-progress" aria-hidden="true"></div>
 
     <!-- Quick navigation bar (top of the screen) -->
     <nav class="quick-nav glass" aria-label="Sections">
@@ -94,6 +123,7 @@
         <a href="#socials" data-section="socials">💬 <span>Socials</span></a>
         <a href="#games" data-section="games">🎮 <span>Games</span></a>
         <a href="#contact" data-section="contact">✉️ <span>Contact</span></a>
+        <a href="arcade.html" class="nav-arcade">🕹️ <span>Arcade</span></a>
         <span class="nav-pill" aria-hidden="true"></span>
     </nav>
 
@@ -160,31 +190,50 @@
             </ul>
 
             <h3>Working on right now</h3>
-            <p class="now">🛠️ Finishing this website and getting it on its own domain.</p>
+            <p class="now">🛠️ Adding new content to <a href="#projects">Until the Rails Run</a> and finishing <a href="#projects">Trigger Visualizer Plus</a>.</p>
         </section>
 
         <!-- WHAT'S NEW
-             Add new updates at the TOP of the list. Copy one <li> block and change the date and text.
-             datetime="YYYY-MM-DD" is the date in number form (helps Google), the text after it is what people see.
+             Add new updates at the TOP of the list. Copy one <li> block and change it:
+             - data-type picks the icon: "launch" 🚀, "feature" ✨, "game" 🎮, "mod" ⚡, "music" 🎧, "video" 🎬
+             - datetime="YYYY-MM-DD" is the date in number form (the "Last updated" line uses it)
+             - To link to a project, use href="#project-rails", "#project-tvp", "#project-beats",
+               "#project-mods", "#project-web" or "#project-youtube"
+             - For a longer announcement, add a <details class="update-more"> block (see the launch one)
              Only the newest 4 show at first; older ones appear when someone clicks "Show older updates". -->
         <section class="panel updates" id="updates" aria-labelledby="updates-title">
-            <h2 id="updates-title">What's new</h2>
+            <div class="updates-head">
+                <h2 id="updates-title">What's new</h2>
+                <span class="last-updated"></span>
+            </div>
             <ol class="update-list">
-                <li>
-                    <time datetime="2026-12-06">Dec 6, 2026</time>
-                    <p>🎉 The site is officially live at <strong>realaced.com</strong>!</p>
+                <li data-type="feature">
+                    <div class="update-meta"><time datetime="2026-12-07">Dec 7, 2026</time><span class="update-tag"></span></div>
+                    <p>The Arcade is open! Play Snake, Brick Breaker and 2048 right on my site and try to beat your high score. <a href="arcade.html" class="update-link">Play now →</a></p>
                 </li>
-                <li>
-                    <time datetime="2026-12-06">Dec 6, 2026</time>
-                    <p>🟢 Added a live status. The dot at the top shows what I'm doing right now, straight from Discord.</p>
+                <li data-type="feature">
+                    <div class="update-meta"><time datetime="2026-12-07">Dec 7, 2026</time><span class="update-tag"></span></div>
+                    <p>More settings in the 🎨 menu: tone down the animations, turn off cursor effects or decorations, or switch to compact mode.</p>
                 </li>
-                <li>
-                    <time datetime="2026-12-06">Dec 6, 2026</time>
-                    <p>⚡ Trigger Visualizer Plus hit 90%. Version 1.0.0 is almost ready!</p>
+                <li data-type="launch">
+                    <div class="update-meta"><time datetime="2026-12-06">Dec 6, 2026</time><span class="update-tag"></span></div>
+                    <p>The site is officially live at <strong>realaced.com</strong>! 🎉</p>
+                    <details class="update-more">
+                        <summary>Read more</summary>
+                        <p>It also has its own email now (ace@realaced.com, see Contact), loads about three times faster on phones, and has a custom 404 page starring GIR.</p>
+                    </details>
                 </li>
-                <li>
-                    <time datetime="2026-12-05">Dec 5, 2026</time>
-                    <p>🎄 Added holiday themes, a music player and 6 hidden secrets. Can you find them all?</p>
+                <li data-type="feature">
+                    <div class="update-meta"><time datetime="2026-12-06">Dec 6, 2026</time><span class="update-tag"></span></div>
+                    <p>Added a live status. The dot at the top shows what I'm doing right now, straight from Discord.</p>
+                </li>
+                <li data-type="mod">
+                    <div class="update-meta"><time datetime="2026-12-06">Dec 6, 2026</time><span class="update-tag"></span></div>
+                    <p>Trigger Visualizer Plus hit 90%. Version 1.0.0 is almost ready! <a href="#project-tvp" class="update-link">See the project →</a></p>
+                </li>
+                <li data-type="feature">
+                    <div class="update-meta"><time datetime="2026-12-05">Dec 5, 2026</time><span class="update-tag"></span></div>
+                    <p>Added holiday themes, a music player and 6 hidden secrets. Can you find them all?</p>
                 </li>
             </ol>
             <button class="show-older" type="button" hidden aria-expanded="false">Show older updates</button>
@@ -193,14 +242,24 @@
         <!-- PROJECTS
              To add a project, copy one <article class="project"> block.
              data-status: "progress", "done" or "planned"
+             data-category: "roblox", "mods", "music", "web" or "videos" (used by the filter buttons)
+             id: a short name so What's new can link to it, like href="#project-rails"
              Screenshots: put them in imgs/projects and add a <button class="shot"> for each one.
              The first project has class="project featured" so it spans the full width. -->
         <section id="projects" aria-labelledby="projects-title">
             <h2 id="projects-title">Projects</h2>
+            <div class="project-filters" role="group" aria-label="Filter projects">
+                <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+                <button class="filter" type="button" data-filter="roblox" aria-pressed="false">🧱 Roblox</button>
+                <button class="filter" type="button" data-filter="mods" aria-pressed="false">⚡ Mods</button>
+                <button class="filter" type="button" data-filter="music" aria-pressed="false">🎧 Music</button>
+                <button class="filter" type="button" data-filter="web" aria-pressed="false">🌐 Web</button>
+                <button class="filter" type="button" data-filter="videos" aria-pressed="false">🎬 Videos</button>
+            </div>
             <div class="projects">
 
                 <!-- Roblox game -->
-                <article class="project featured" data-status="progress">
+                <article id="project-rails" data-category="roblox" class="project featured" data-status="progress">
                     <div class="project-cover shots">
                         <button class="shot" type="button"
                                 data-full="imgs/projects/RobloxProject1-web.jpg"
@@ -227,7 +286,7 @@
                 <!-- Trigger Visualizer Plus (Geometry Dash mod)
                      To update progress: change data-progress (0-100) and tick items in the checklist.
                      Checklist items: class="done", "doing" or "todo" -->
-                <article class="project featured mod-card" data-status="progress">
+                <article id="project-tvp" data-category="mods" class="project featured mod-card" data-status="progress">
                     <div class="project-cover shots">
                         <button class="shot" type="button"
                                 data-full="imgs/projects/GeometryProject3-web.jpg"
@@ -290,7 +349,7 @@
                 </article>
 
                 <!-- Beats -->
-                <article class="project" data-status="progress">
+                <article id="project-beats" data-category="music" class="project" data-status="progress">
                     <div class="project-cover cover-beats" aria-hidden="true">
                         <span class="cover-emoji">🎹</span>
                         <span class="cover-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -308,7 +367,7 @@
                 </article>
 
                 <!-- Mods -->
-                <article class="project" data-status="progress">
+                <article id="project-mods" data-category="mods" class="project" data-status="progress">
                     <div class="project-cover cover-mods" aria-hidden="true">
                         <span class="cover-emoji">🛠️</span>
                         <span class="cover-mini">🎈 🔷 🃏</span>
@@ -328,7 +387,7 @@
                 </article>
 
                 <!-- Web games -->
-                <article class="project" data-status="planned">
+                <article id="project-web" data-category="web" class="project" data-status="progress">
                     <div class="project-cover cover-web" aria-hidden="true">
                         <span class="cover-emoji">🕹️</span>
                         <span class="cover-code">&lt;/&gt;</span>
@@ -336,19 +395,20 @@
                     <div class="project-body">
                         <div class="project-head">
                             <h3>Web games</h3>
-                            <span class="tag">Planned</span>
+                            <span class="tag">In progress</span>
                         </div>
-                        <p>Small games you can play right in your browser, made with the same code as this site.</p>
+                        <p>Small games you can play right in your browser, made with the same code as this site. The first three are already in my Arcade!</p>
                         <ul class="tools" aria-label="Made with">
                             <li>HTML</li>
                             <li>CSS</li>
                             <li>JavaScript</li>
                         </ul>
+                        <a href="arcade.html" class="btn project-btn play-btn">🕹️ Play in the Arcade</a>
                     </div>
                 </article>
 
                 <!-- YouTube -->
-                <article class="project" data-status="planned">
+                <article id="project-youtube" data-category="videos" class="project" data-status="planned">
                     <div class="project-cover cover-yt" aria-hidden="true">
                         <span class="cover-emoji">🎬</span>
                         <span class="cover-play">▶</span>
@@ -545,6 +605,23 @@
             <figcaption class="lb-caption"></figcaption>
         </figure>
         <button class="lb-btn lb-next" type="button" aria-label="Next screenshot">›</button>
+    </dialog>
+
+    <!-- Keyboard shortcuts (press ? to open) -->
+    <dialog class="shortcuts" aria-labelledby="shortcuts-title">
+        <h2 id="shortcuts-title">⌨️ Keyboard shortcuts</h2>
+        <dl>
+            <dt><kbd>K</kbd></dt><dd>Play / pause music</dd>
+            <dt><kbd>N</kbd></dt><dd>Next song</dd>
+            <dt><kbd>P</kbd></dt><dd>Previous song</dd>
+            <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
+            <dt><kbd>S</kbd></dt><dd>Open settings</dd>
+            <dt><kbd>G</kbd></dt><dd>Go to the Arcade</dd>
+            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Flip screenshots (when one is open)</dd>
+            <dt><kbd>Esc</kbd></dt><dd>Close pop-ups</dd>
+            <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+        </dl>
+        <button class="panel-btn close-shortcuts" type="button">Got it!</button>
     </dialog>
 
     <!-- Pop-up messages (easter eggs, copy, etc.) -->
